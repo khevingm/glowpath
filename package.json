@@ -7,6 +7,14 @@
   "sponsor": {
     "url": "https://ko-fi.com/khevinmarcelo"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/khevingm/glowpath.git"
+  },
+  "bugs": {
+    "url": "https://github.com/khevingm/glowpath/issues"
+  },
+  "homepage": "https://github.com/khevingm/glowpath#readme",
   "icon": "media/glowpath.png",
   "galleryBanner": {
     "color": "#0b0f1a",
