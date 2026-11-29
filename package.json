@@ -480,17 +480,17 @@
           ],
           "default": "menta",
           "enumDescriptions": [
-            "Menta neón #06FFA5 (por defecto).",
+            "Menta neón #06FFA5 (por defecto en temas oscuros).",
             "Fucsia neón #D9048E.",
             "Verde neón #39FF14.",
-            "Azul eléctrico #0034FF.",
+            "Azul eléctrico #0034FF (por defecto en temas claros).",
             "Violeta #8338EC.",
             "Magenta #FF00FF.",
             "Cian #00FFFF.",
             "Rosa neón #FF0080.",
             "Lima #C6FF33."
           ],
-          "description": "Color del neón de las tuberías y la selección. También se cambia con los puntos de color del panel de detalle. Los colores de «Usa» y «Lo usan» se ajustan para no confundirse con él."
+          "markdownDescription": "Color del neón de las tuberías y la selección. Si no eliges uno, se usa **menta** en temas oscuros y **azul eléctrico** en temas claros. También se cambia con los puntos de color del panel de detalle. Los colores de «Usa» y «Lo usan» se ajustan para no confundirse con él."
         },
         "glowpath.focusMode": {
           "type": "boolean",

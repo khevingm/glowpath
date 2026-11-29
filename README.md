@@ -48,7 +48,7 @@ JavaScript and TypeScript (including `tsconfig` / `jsconfig` path aliases, `refe
 
 | Setting | Description |
 |---|---|
-| `glowpath.neonColor` | Neon tone (also selectable in the detail panel). |
+| `glowpath.neonColor` | Neon tone (also selectable in the detail panel). By default: mint on dark themes, electric blue on light themes. |
 | `glowpath.focusMode` | Dims files unrelated to the selected one. |
 | `glowpath.lazyFolders` | Heavy folders (`node_modules`, `dist`…): shown, loaded on demand, not analyzed. |
 | `glowpath.maxFiles` | Files read when opening the project (10,000 by default). |

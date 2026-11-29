@@ -445,7 +445,7 @@
     const more = e.target.closest('[data-more]');
     if (more) { state.expanded.add(more.dataset.more); renderDetail(model.nodes.get(state.sel)); return; }
     const pick = e.target.closest('[data-neon-pick]');
-    if (pick) { document.body.dataset.neon = pick.dataset.neonPick; vscode.postMessage({ type: 'setNeon', value: pick.dataset.neonPick }); return; }
+    if (pick) { chosenNeon = pick.dataset.neonPick; applyNeon(); vscode.postMessage({ type: 'setNeon', value: pick.dataset.neonPick }); return; }
     if (e.target.closest('[data-act="min"]')) { state.detailMin = !state.detailMin; detailEl.classList.toggle('min', state.detailMin); applyDetailHeight(); save(); }
   });
 
@@ -558,7 +558,8 @@
         break;
       case 'settings':
         state.animations = msg.settings.animations !== false;
-        document.body.dataset.neon = msg.settings.neonColor || 'menta'; // el CSS cambia los colores al instante
+        chosenNeon = msg.settings.neonColor || '';
+        applyNeon(); // el CSS cambia los colores al instante
         document.body.classList.toggle('focus-mode', !!msg.settings.focusMode); // atenuado permanente (opcional)
         {
           const before = directLinks();
@@ -571,6 +572,18 @@
         break;
     }
   });
+
+  /* ---------- color del neón ---------- */
+  // Si el usuario no eligió uno: menta en temas oscuros y azul eléctrico en claros.
+  let chosenNeon = '';
+  const isLightTheme = () => document.body.classList.contains('vscode-light') || document.body.classList.contains('vscode-high-contrast-light');
+  function applyNeon() {
+    const v = chosenNeon || (isLightTheme() ? 'azul' : 'menta');
+    if (document.body.dataset.neon !== v) document.body.dataset.neon = v;
+  }
+  // VS Code cambia las clases del body al cambiar de tema.
+  new MutationObserver(() => { if (!chosenNeon) applyNeon(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  applyNeon();
 
   /* ---------- tema de iconos de VS Code ---------- */
   let iconTheme = null;

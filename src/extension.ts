@@ -278,7 +278,11 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
     const folder = vscode.workspace.workspaceFolders?.[0];
     return {
       animations: cfg.get<boolean>('animations', true),
-      neonColor: cfg.get<string>('neonColor', 'menta'),
+      // Sin elegir: '' → el webview usa menta en temas oscuros y azul eléctrico en claros.
+      neonColor: (() => {
+        const i = cfg.inspect<string>('neonColor');
+        return i?.workspaceFolderValue ?? i?.workspaceValue ?? i?.globalValue ?? '';
+      })(),
       focusMode: cfg.get<boolean>('focusMode', false),
       fastOpen: cfg.get<boolean>('fastOpen', true) && !this.fastOpenBroken,
       rootUri: folder && { scheme: folder.uri.scheme, authority: folder.uri.authority, path: folder.uri.path.replace(/\/$/, '') },
