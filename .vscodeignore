@@ -1,0 +1,9 @@
+.vscode/**
+src/**
+**/*.map
+tsconfig.json
+ciudad-del-repo-demo.html
+node_modules/**
+*.vsix
+.gitignore
+images/**

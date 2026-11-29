@@ -1,0 +1,365 @@
+/* Glowpath: toma los colores base del tema de VS Code y añade los tonos neón. */
+:root {
+  --fg: var(--vscode-foreground);
+  --muted: var(--vscode-descriptionForeground);
+  --bg: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  --line: var(--vscode-tree-indentGuidesStroke, rgba(128, 128, 128, .45));
+  --hair: var(--vscode-sideBarSectionHeader-border, var(--vscode-widget-border, rgba(128, 128, 128, .25)));
+  --hover: var(--vscode-list-hoverBackground);
+  --focus: var(--vscode-focusBorder);
+  --mono: var(--vscode-editor-font-family), "Cascadia Mono", Consolas, "SF Mono", Menlo, "DejaVu Sans Mono", monospace;
+  --ui: var(--vscode-font-family), "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+
+  /* tema oscuro (por defecto) */
+  --r-code: #80b0ff; --r-test: #ba97ff; --r-config: #d3bd7e; --r-style: #62d8bb; --r-docs: #98a1b8; --r-asset: #f1a283; --r-other: #8b94ad;
+  --halo-o: .30; --halo-w: 7px; --dim: .42;
+  /* Neón por defecto: menta #06ffa5. --flow es el tono exacto (tuberías); --flow-text, su
+     variante legible para texto. "Usa" (--out) y "Lo usan" (--in) salen de la misma paleta y
+     cambian con cada tono para no confundirse con él. Generado: ver glowpath.neonColor. */
+  --flow: #06ffa5; --flow-text: #06ffa5; --pulse: #cfffee; --out: #ff3399; --in: #a874ff;
+}
+/* Colores derivados del neón: se calculan en body (donde se aplica data-neon), no en :root.
+   En :root quedaban fijados al fucsia y la barra seleccionada no cambiaba con el tono elegido. */
+body {
+  --selbg: color-mix(in srgb, var(--flow) 16%, transparent);
+  --dotglow: 0 0 6px var(--flow);
+}
+body[data-neon="fucsia"]  { --flow: #d9048e; --flow-text: #ff3fb0; --pulse: #ffc4e6; --out: #00ffff; --in: #c6ff33; }
+body[data-neon="verde"]   { --flow: #39ff14; --flow-text: #39ff14; --pulse: #d4ffc9; --out: #ff4dff; --in: #00ffff; }
+body[data-neon="azul"]    { --flow: #0034ff; --flow-text: #6680ff; --pulse: #a8b8ff; --out: #c6ff33; --in: #ff3399; --halo-o: 0.6; }
+body[data-neon="violeta"] { --flow: #8338ec; --flow-text: #a874ff; --pulse: #dcc8ff; --out: #06ffa5; --in: #ff3399; --halo-o: 0.45; }
+body[data-neon="magenta"] { --flow: #ff00ff; --flow-text: #ff4dff; --pulse: #ffd0ff; --out: #39ff14; --in: #00ffff; }
+body[data-neon="cian"]    { --flow: #00ffff; --flow-text: #00ffff; --pulse: #d9ffff; --out: #ff4dff; --in: #c6ff33; }
+body[data-neon="rosa"]    { --flow: #ff0080; --flow-text: #ff3399; --pulse: #ffc8e2; --out: #00ffff; --in: #c6ff33; }
+body[data-neon="menta"]   { --flow: #06ffa5; --flow-text: #06ffa5; --pulse: #cfffee; --out: #ff3399; --in: #a874ff; }
+body[data-neon="lima"]    { --flow: #c6ff33; --flow-text: #c6ff33; --pulse: #f0ffcc; --out: #ff4dff; --in: #00ffff; }
+
+/* En claro el neón no puede brillar sobre blanco: halo suave y, para el texto, tonos legibles. */
+body.vscode-light, body.vscode-high-contrast-light {
+  --r-code: #2c68cf; --r-test: #7547cc; --r-config: #7a6620; --r-style: #0f7a64; --r-docs: #566079; --r-asset: #ad4a24; --r-other: #6a7286;
+  --halo-o: .16; --halo-w: 6px; --dim: .58; --pulse: rgba(255, 255, 255, .95);
+  --flow: #05cf88; --flow-text: #007a52; --out: #d1006a; --in: #7a2fe0;
+  --dotglow: 0 0 0 3px color-mix(in srgb, var(--flow) 18%, transparent);
+  --selbg: color-mix(in srgb, var(--flow) 12%, transparent);
+}
+body.vscode-light[data-neon="fucsia"], body.vscode-high-contrast-light[data-neon="fucsia"] { --flow: #d9048e; --flow-text: #d9048e; --out: #00808a; --in: #5a7a00; }
+body.vscode-light[data-neon="verde"], body.vscode-high-contrast-light[data-neon="verde"] { --flow: #2fcf10; --flow-text: #1f7a0a; --out: #b000b0; --in: #00808a; }
+body.vscode-light[data-neon="azul"], body.vscode-high-contrast-light[data-neon="azul"] { --flow: #0034ff; --flow-text: #0034ff; --out: #5a7a00; --in: #d1006a; --halo-o: .16; }
+body.vscode-light[data-neon="violeta"], body.vscode-high-contrast-light[data-neon="violeta"] { --flow: #8338ec; --flow-text: #7a2fe0; --out: #007a52; --in: #d1006a; --halo-o: .16; }
+body.vscode-light[data-neon="magenta"], body.vscode-high-contrast-light[data-neon="magenta"] { --flow: #e600e6; --flow-text: #b000b0; --out: #1f7a0a; --in: #00808a; }
+body.vscode-light[data-neon="cian"], body.vscode-high-contrast-light[data-neon="cian"] { --flow: #00c8d4; --flow-text: #00808a; --out: #b000b0; --in: #5a7a00; }
+body.vscode-light[data-neon="rosa"], body.vscode-high-contrast-light[data-neon="rosa"] { --flow: #ff0080; --flow-text: #d1006a; --out: #00808a; --in: #5a7a00; }
+body.vscode-light[data-neon="menta"], body.vscode-high-contrast-light[data-neon="menta"] { --flow: #05cf88; --flow-text: #007a52; --out: #d1006a; --in: #7a2fe0; }
+body.vscode-light[data-neon="lima"], body.vscode-high-contrast-light[data-neon="lima"] { --flow: #9ccc1f; --flow-text: #5a7a00; --out: #b000b0; --in: #00808a; }
+
+body.vscode-high-contrast, body.vscode-high-contrast-light {
+  --halo-o: 0; --dotglow: none; --selbg: transparent; --dim: .6;
+}
+
+* { box-sizing: border-box; }
+/* Lo oculto se queda oculto aunque una regla le dé display (bug del aviso en la 0.10). */
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0; padding: 0;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--fg);
+  font-family: var(--ui); font-size: var(--vscode-font-size, 13px);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+.scroll { flex: 1; min-height: 0; overflow: auto; padding-bottom: 10px; }
+.tree { position: relative; }
+#pipes { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+#rows { position: relative; z-index: 2; }
+
+/* ---------- cristal del hover: sobrio, se desliza sin rebote ni deformación ---------- */
+.glass {
+  --tone: var(--flow);
+  position: absolute; left: 4px; right: 4px; top: 0; height: 22px; z-index: 1;
+  border-radius: 6px; pointer-events: none; opacity: 0;
+  transition: opacity .15s ease, top .16s cubic-bezier(.2, .8, .2, 1);
+  /* Todo el cristal se tiñe del neón activo (o del color de "Usa" / "Lo usan" sobre esas filas).
+     Se define aquí, no en :root, para que tome el --tone de este elemento. */
+  /* Sobrio: el neón apenas insinuado (relleno muy tenue, borde fino, sin resplandor fuerte). */
+  --glass-top: color-mix(in srgb, var(--tone) 9%, transparent);
+  --glass-bottom: color-mix(in srgb, var(--tone) 3%, transparent);
+  --glass-edge: color-mix(in srgb, var(--tone) 20%, transparent);
+  --glass-hi: color-mix(in srgb, var(--tone) 16%, transparent);
+  --glass-glow: color-mix(in srgb, var(--tone) 8%, transparent);
+  background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 8px -4px var(--glass-glow);
+}
+.glass.on { opacity: 1; }
+.glass.t-out { --tone: var(--out); }
+.glass.t-in { --tone: var(--in); }
+body.vscode-light .glass {
+  --glass-top: color-mix(in srgb, var(--tone) 6%, white);
+  --glass-bottom: color-mix(in srgb, var(--tone) 2%, white);
+  --glass-edge: color-mix(in srgb, var(--tone) 16%, transparent);
+  --glass-hi: rgba(255, 255, 255, .9);
+  --glass-glow: color-mix(in srgb, var(--tone) 6%, transparent);
+}
+body.vscode-high-contrast .glass, body.vscode-high-contrast-light .glass { display: none; }
+body.vscode-high-contrast .row:focus-visible, body.vscode-high-contrast-light .row:focus-visible { box-shadow: inset 0 0 0 1px var(--focus); }
+body.vscode-high-contrast .row.sel, body.vscode-high-contrast-light .row.sel { box-shadow: none; }
+body.no-anim .glass { transition: opacity .12s; }
+.msg { margin: 12px 16px; color: var(--muted); }
+
+/* ---------- filas ---------- */
+.row {
+  height: 22px; display: flex; align-items: center; padding-right: 10px;
+  font-family: var(--ui); font-size: 13px; white-space: nowrap;
+  cursor: pointer; color: var(--fg); outline: none; user-select: none;
+}
+body.vscode-high-contrast .row:hover, body.vscode-high-contrast-light .row:hover { outline: 1px dashed var(--focus); outline-offset: -1px; }
+.row:focus-visible { box-shadow: inset 0 0 0 1px var(--flow); }
+.row.sel { background: var(--selbg); box-shadow: inset 2px 0 0 var(--flow); }
+body.vscode-high-contrast .row.sel, body.vscode-high-contrast-light .row.sel { outline: 1px dashed var(--focus); outline-offset: -1px; }
+/* El árbol no se atenúa: se ve vivo. Solo con el modo enfoque (opcional) se atenúa lo no relacionado. */
+body.focus-mode .row.dim { opacity: var(--dim); }
+body.focus-mode .row.dim:hover { opacity: .8; }
+
+.sock { width: 10px; height: 10px; flex: none; display: grid; place-items: center; margin-right: 6px; }
+.dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--bg); }
+.row.sel .dot::before { background: var(--flow); border-color: var(--flow); box-shadow: var(--dotglow); }
+.chev svg { width: 10px; height: 10px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+.row.open .chev svg { transform: rotate(90deg); }
+.row.anc .chev svg, .row.sel .chev svg { stroke: var(--flow); }
+
+.tag { width: 30px; flex: none; font-size: 8.5px; font-weight: 600; letter-spacing: .03em; overflow: hidden; }
+.r-code { color: var(--r-code); } .r-test { color: var(--r-test); } .r-config { color: var(--r-config); }
+.r-style { color: var(--r-style); } .r-docs { color: var(--r-docs); } .r-asset { color: var(--r-asset); } .r-other { color: var(--r-other); }
+
+.name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.row.dir .name { font-weight: 500; }
+.row.root .name { font-weight: 700; letter-spacing: .02em; }
+.row.anc .name { color: var(--flow-text); }
+.row.sel .name { color: var(--flow-text); font-weight: 600; }
+.row.out .name { color: var(--out); }
+.row.in .name { color: var(--in); }
+
+.chips { display: flex; gap: 4px; flex: none; margin-left: 6px; }
+.chip { font-family: var(--ui); font-size: 9.5px; line-height: 14px; padding: 0 5px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); }
+.chip.c-entry { color: var(--flow-text); border-color: var(--flow); }
+.chip.c-out { color: var(--out); border-color: var(--out); }
+.chip.c-in { color: var(--in); border-color: var(--in); }
+.chip.c-orphan { border-style: dashed; }
+
+/* ---------- tuberías y arcos ---------- */
+.pipe { fill: none; stroke: var(--line); stroke-width: 1.4; stroke-linecap: round; }
+.pipe.enter { stroke-dasharray: 1; animation: draw .22s ease-out both; animation-delay: calc(var(--k) * 14ms); }
+.lit { fill: none; stroke: var(--flow); stroke-width: 2.1; stroke-linecap: round; }
+/* Resplandor barato: trazo ancho y translúcido debajo, sin filtros SVG. */
+.halo { fill: none; stroke: var(--flow); stroke-width: var(--halo-w); stroke-linecap: round; opacity: var(--halo-o); }
+.halo.out { stroke: var(--out); } .halo.in { stroke: var(--in); }
+.halo.arc-halo { stroke-width: calc(var(--halo-w) - 1px); }
+.halo.anim { stroke-dasharray: 1; animation: draw .2s linear both; animation-delay: var(--dl); }
+.halo.arc-halo.anim { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .7, .3, 1); }
+.lit.anim { stroke-dasharray: 1; animation: draw .2s linear both; animation-delay: var(--dl); }
+/* Puntos de luz que bajan por la tubería sin parar (sin filtros: solo se repintan unos trazos cortos). */
+/* Las bolitas son más anchas que la línea (sobresalen) y llevan un anillo del color del fondo:
+   se distinguen sobre cualquier neón. Ambas capas comparten trazo y animación, así van sincronizadas. */
+.pulse-ring { fill: none; stroke: var(--bg); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1.5 14; opacity: .85;
+  animation: fade .3s ease both, flow 1.3s linear infinite; animation-delay: var(--dl), 0s; }
+.pulse { fill: none; stroke: var(--pulse); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1.5 14;
+  animation: fade .3s ease both, flow 1.3s linear infinite; animation-delay: var(--dl), 0s; }
+body.vscode-light .pulse { stroke-width: 2.6; }
+body.vscode-light .pulse-ring { stroke: var(--flow); opacity: .9; stroke-width: 4.4; }
+body.vscode-high-contrast .pulse, body.vscode-high-contrast-light .pulse,
+body.vscode-high-contrast .pulse-ring, body.vscode-high-contrast-light .pulse-ring { display: none; }
+.arc { fill: none; stroke-width: 1.6; stroke-linecap: round; }
+.arc.out { stroke: var(--out); } .arc.in { stroke: var(--in); }
+.head.out, .tail.out { fill: var(--out); } .head.in, .tail.in { fill: var(--in); }
+.arc.anim { stroke-dasharray: 1; animation: draw .45s cubic-bezier(.3, .7, .3, 1) both; animation-delay: var(--dl); }
+.head.anim, .tail.anim { animation: fade .2s ease both; animation-delay: var(--dl); }
+
+.row.enter { animation: drop .26s cubic-bezier(.2, .8, .3, 1.1) backwards; animation-delay: calc(var(--k) * 14ms); }
+.row.leave { animation: rise .16s ease-in forwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes flow { to { stroke-dashoffset: -15.5; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drop { from { opacity: 0; transform: translateY(-14px); } }
+@keyframes rise { to { opacity: 0; transform: translateY(-8px); } }
+
+body.no-anim .row, body.no-anim .pipe, body.no-anim .lit, body.no-anim .halo, body.no-anim .arc,
+body.no-anim .head, body.no-anim .tail, body.no-anim .detail-in { animation: none !important; }
+body.no-anim .pulse, body.no-anim .pulse-ring { display: none; }
+body.no-anim .chev svg { transition: none; }
+
+/* ---------- panel de detalle ---------- */
+.detail { flex: none; max-height: 48%; overflow: auto; border-top: 1px solid var(--hair); }
+.detail-in { padding: 10px 14px 12px; display: grid; gap: 10px; }
+.detail-in.swap { animation: fade .25s ease both; }
+.d-head { display: flex; align-items: flex-start; gap: 8px; }
+.d-head > div { flex: 1; min-width: 0; }
+.eyebrow { margin: 0; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.d-name { margin: 2px 0 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.d-path { margin: 1px 0 0; font-family: var(--mono); font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.d-desc { margin: 0; line-height: 1.5; }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; }
+.badge { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.badge.b-entry { color: var(--flow-text); border-color: var(--flow); }
+.badge.b-hot { color: var(--in); border-color: var(--in); }
+.badge.b-orphan { border-style: dashed; }
+.badge.b-test { color: var(--r-test); border-color: var(--r-test); }
+
+.d-sec h3 { margin: 0 0 5px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.d-sec h3 b { font-family: var(--mono); color: var(--fg); letter-spacing: 0; }
+.sw { width: 14px; height: 2px; border-radius: 2px; display: inline-block; }
+.sw.out { background: var(--out); } .sw.in { background: var(--in); } .sw.flow { background: var(--flow); }
+
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 3px 0; }
+.chain li { display: flex; align-items: center; }
+.chain li + li::before { content: "→"; color: var(--muted); padding: 0 3px; font-size: 11px; }
+.link { font: inherit; font-family: var(--mono); font-size: 11px; border: 1px solid var(--hair); background: transparent; color: var(--fg); padding: 1px 5px; border-radius: 3px; cursor: pointer; }
+.link:hover { border-color: var(--flow); color: var(--flow-text); }
+.link.here { border-color: var(--flow); color: var(--flow-text); cursor: default; }
+button:focus-visible { outline: 1px solid var(--flow); outline-offset: 1px; }
+
+.deps { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.deps button { width: 100%; text-align: left; font: inherit; background: transparent; border: 0; border-radius: 3px; padding: 2px 6px; cursor: pointer; color: var(--fg); display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.deps button:hover { background: color-mix(in srgb, var(--flow) 12%, transparent); }
+.deps .fn { font-family: var(--mono); font-size: 12px; flex: none; }
+.deps .out .fn { color: var(--out); } .deps .in .fn { color: var(--in); }
+.deps .fp { font-family: var(--mono); font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.more { font: inherit; font-size: 11px; color: var(--vscode-textLink-foreground); background: none; border: 0; padding: 2px 6px; cursor: pointer; }
+.empty, .note { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--hair); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.stats { display: flex; gap: 14px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.stats div { display: grid; }
+.stats b { font-size: 16px; font-weight: 600; }
+.stats span { font-size: 10.5px; color: var(--muted); }
+
+.iconbtn { flex: none; width: 22px; height: 22px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.iconbtn:hover { background: color-mix(in srgb, var(--flow) 14%, transparent); color: var(--fg); }
+.iconbtn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.detail.min .detail-in > :not(.d-head) { display: none; }
+.detail.min .iconbtn svg { transform: rotate(180deg); }
+
+/* Enlace invisible de apertura directa: cubre la fila y recibe el clic real del usuario. */
+.row { position: relative; }
+.row .hit { position: absolute; inset: 0; z-index: 1; cursor: pointer; -webkit-user-drag: none; }
+.row .hit:focus { outline: none; }
+
+/* Icono del tema de iconos de VS Code (Seti, Material, vscode-icons…). */
+.ficon {
+  width: 16px; height: 22px; flex: none; margin-right: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; font-style: normal; -webkit-font-smoothing: antialiased; overflow: visible;
+}
+.ficon img { width: 16px; height: 16px; object-fit: contain; }
+body.focus-mode .row.dim .ficon { filter: saturate(.6); }
+
+/* Aviso: VS Code va lento por otra extensión. */
+.health {
+  flex: none; margin: 0; padding: 4px 8px 4px 14px; border-top: 1px solid var(--hair);
+  font-size: 11px; line-height: 18px; color: var(--muted);
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.health p { margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.health p::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--in); margin-right: 6px; vertical-align: 1px; }
+.health-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.health a { color: var(--vscode-textLink-foreground); text-decoration: none; }
+.health a:hover { text-decoration: underline; }
+.health button { font: inherit; font-size: 14px; line-height: 1; background: none; border: 0; color: var(--muted); cursor: pointer; padding: 2px 4px; border-radius: 3px; }
+.health button:hover { background: color-mix(in srgb, var(--flow) 14%, transparent); }
+.health button:hover { color: var(--fg); }
+
+/* Borde arrastrable del panel de detalle (como los separadores de VS Code). */
+.sash { flex: none; height: 5px; margin-bottom: -3px; position: relative; z-index: 3; cursor: row-resize; touch-action: none; }
+.sash::after { content: ""; position: absolute; left: 0; right: 0; top: 2px; height: 1px; background: transparent; transition: background-color .15s .1s; }
+.sash:hover::after, .sash.drag::after, .sash:focus-visible::after { background: var(--flow); height: 2px; top: 1px; box-shadow: 0 0 6px var(--flow); }
+.sash:focus-visible { outline: none; }
+.detail { border-top: 1px solid var(--hair); }
+
+/* Selector de color del neón (junto a la leyenda). */
+.neon-pick { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; align-items: center; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: var(--c); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 40%, transparent); transition: transform .12s ease; }
+.swatch:hover { transform: scale(1.2); }
+body[data-neon="fucsia"] .swatch[data-neon-pick="fucsia"],
+body[data-neon="verde"] .swatch[data-neon-pick="verde"],
+body[data-neon="azul"] .swatch[data-neon-pick="azul"],
+body[data-neon="violeta"] .swatch[data-neon-pick="violeta"],
+body[data-neon="magenta"] .swatch[data-neon-pick="magenta"],
+body[data-neon="cian"] .swatch[data-neon-pick="cian"],
+body[data-neon="rosa"] .swatch[data-neon-pick="rosa"],
+body[data-neon="menta"] .swatch[data-neon-pick="menta"],
+body[data-neon="lima"] .swatch[data-neon-pick="lima"] { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--c), 0 0 8px var(--c); }
+
+/* ---------- operaciones de archivo ---------- */
+/* Campo para escribir el nombre en la propia fila (cambiar nombre / nuevo archivo o carpeta). */
+.row.editing { background: var(--selbg); }
+.row.editing .hit, .row.editing .chips { display: none; }
+.row .edit {
+  font: inherit; width: 100%; height: 19px; padding: 0 4px; margin-left: -4px; border-radius: 3px;
+  color: var(--vscode-input-foreground, var(--fg)); background: var(--vscode-input-background, var(--bg));
+  border: 1px solid var(--flow); outline: none; box-shadow: 0 0 6px -2px var(--flow);
+  position: relative; z-index: 2;
+}
+.row .edit::placeholder { color: var(--muted); }
+/* Cortado: atenuado hasta que se pega, como en el explorador nativo. */
+.row.cut { opacity: .5; }
+/* Arrastrar y soltar: lo que se arrastra se atenúa; la carpeta de destino se ilumina con el neón. */
+.row.dragging { opacity: .45; }
+.row.drop-target { background: color-mix(in srgb, var(--flow) 18%, transparent); box-shadow: inset 0 0 0 1px var(--flow); }
+.tree.drop-root { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flow) 60%, transparent); }
+/* Clic derecho: la fila del menú queda marcada mientras el menú está abierto. */
+.row.ctx { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flow) 70%, transparent); }
+body.vscode-high-contrast .row.drop-target, body.vscode-high-contrast-light .row.drop-target,
+body.vscode-high-contrast .row.ctx, body.vscode-high-contrast-light .row.ctx { outline: 1px dashed var(--focus); outline-offset: -1px; box-shadow: none; }
+
+/* ---------- colores de Git y errores: los del tema de VS Code, como el explorador nativo ---------- */
+/* :where() baja la especificidad: el neón del archivo seleccionado y su camino siguen mandando. */
+.row:where(.g-M) .name { color: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); }
+.row:where(.g-M.staged) .name { color: var(--vscode-gitDecoration-stageModifiedResourceForeground, #e2c08d); }
+.row:where(.g-A) .name { color: var(--vscode-gitDecoration-addedResourceForeground, #81b88b); }
+.row:where(.g-U) .name { color: var(--vscode-gitDecoration-untrackedResourceForeground, #73c991); }
+.row:where(.g-D) .name { color: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39); text-decoration: line-through; }
+.row:where(.g-R) .name { color: var(--vscode-gitDecoration-renamedResourceForeground, #73c991); }
+.row:where(.g-C) .name { color: var(--vscode-gitDecoration-conflictingResourceForeground, #e4676b); }
+.row:where(.g-I) .name { color: var(--vscode-gitDecoration-ignoredResourceForeground, #8c8c8c); }
+.row:where(.p-warn) .name { color: var(--vscode-list-warningForeground, #cca700); }
+.row:where(.p-err) .name { color: var(--vscode-list-errorForeground, #f88070); }
+
+/* Insignias a la derecha: número de problemas y letra de Git. */
+.deco { flex: none; min-width: 12px; margin-left: 6px; font-size: 11px; font-weight: 600; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.deco.g-M { color: var(--vscode-gitDecoration-modifiedResourceForeground, #e2c08d); }
+.deco.g-M.staged { color: var(--vscode-gitDecoration-stageModifiedResourceForeground, #e2c08d); }
+.deco.g-A { color: var(--vscode-gitDecoration-addedResourceForeground, #81b88b); }
+.deco.g-U { color: var(--vscode-gitDecoration-untrackedResourceForeground, #73c991); }
+.deco.g-D { color: var(--vscode-gitDecoration-deletedResourceForeground, #c74e39); }
+.deco.g-R { color: var(--vscode-gitDecoration-renamedResourceForeground, #73c991); }
+.deco.g-C { color: var(--vscode-gitDecoration-conflictingResourceForeground, #e4676b); }
+.deco.p-warn { color: var(--vscode-list-warningForeground, #cca700); }
+.deco.p-err { color: var(--vscode-list-errorForeground, #f88070); }
+.deco.dot { min-width: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* ---------- selección múltiple ---------- */
+.row.multi { background: color-mix(in srgb, var(--flow) 10%, transparent); box-shadow: inset 2px 0 0 color-mix(in srgb, var(--flow) 55%, transparent); }
+.row.multi .dot::before { border-color: var(--flow); }
+.row.multi.sel { background: var(--selbg); box-shadow: inset 2px 0 0 var(--flow); }
+body.vscode-high-contrast .row.multi, body.vscode-high-contrast-light .row.multi { outline: 1px dotted var(--focus); outline-offset: -1px; box-shadow: none; }
+/* Imagen de arrastre con varios elementos */
+.drag-tag {
+  position: fixed; top: -100px; left: -100px; padding: 3px 9px; border-radius: 10px;
+  font: 600 11px var(--ui); color: var(--bg); background: var(--flow); white-space: nowrap;
+}
+
+/* ---------- arrastre desde el sistema: la vista se ilumina y dice dónde se copiará ---------- */
+body.os-drag .scroll {
+  box-shadow: inset 0 0 0 1px var(--flow), inset 0 0 24px -10px var(--flow);
+  background: color-mix(in srgb, var(--flow) 4%, transparent);
+}
+.drop-hint {
+  position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 4px 12px; border-radius: 12px; pointer-events: none; z-index: 20;
+  font: 600 11px var(--ui); color: var(--bg); background: var(--flow);
+  box-shadow: 0 0 14px -2px var(--flow);
+}
+body.vscode-high-contrast .drop-hint, body.vscode-high-contrast-light .drop-hint { box-shadow: none; outline: 1px solid var(--focus); }

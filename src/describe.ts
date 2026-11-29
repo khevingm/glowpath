@@ -1,0 +1,103 @@
+/**
+ * Explicaciones didácticas para carpetas y archivos con nombres conocidos.
+ * Se buscan por nombre (no por ruta) para que funcionen en cualquier proyecto.
+ */
+
+const DIRS: Array<[RegExp, string]> = [
+  [/^src$/, 'Código fuente de la aplicación. Aquí está casi todo lo que vas a editar.'],
+  [/^(lib|libs)$/, 'Código reutilizable o librerías internas del proyecto.'],
+  [/^(app)$/, 'Núcleo de la aplicación. En Next.js, cada carpeta de aquí es una ruta.'],
+  [/^(components?)$/, 'Piezas de interfaz reutilizables que se combinan para formar las pantallas.'],
+  [/^(ui)$/, 'Componentes básicos del sistema de diseño (botones, campos, modales).'],
+  [/^(pages|screens|views)$/, 'Una pantalla completa por archivo. Normalmente las carga el router.'],
+  [/^(layouts?)$/, 'Estructura común a varias páginas: cabecera, menú, pie.'],
+  [/^(routes?|router|routing)$/, 'Define qué se muestra o qué se ejecuta en cada URL.'],
+  [/^(hooks|composables)$/, 'Lógica reutilizable de la interfaz (hooks de React o composables de Vue).'],
+  [/^(utils?|helpers?|common|shared)$/, 'Funciones auxiliares que usan muchas partes del proyecto.'],
+  [/^(services?|api|clients?)$/, 'Comunicación con servidores, APIs o servicios externos.'],
+  [/^(store|stores|state|context|redux|slices)$/, 'Estado global que comparten varias partes de la app.'],
+  [/^(types|@types|interfaces|typings|models)$/, 'Definiciones de tipos y modelos de datos.'],
+  [/^(controllers?)$/, 'Reciben las peticiones y deciden qué responder.'],
+  [/^(middlewares?)$/, 'Código que se ejecuta entre la petición y la respuesta (autenticación, logs…).'],
+  [/^(db|database|migrations|prisma|schema)$/, 'Base de datos: esquema, migraciones o consultas.'],
+  [/^(styles?|css|scss|theme)$/, 'Hojas de estilo y temas visuales.'],
+  [/^(assets|images|img|icons|fonts|media)$/, 'Imágenes, iconos, fuentes y otros recursos que usa el código.'],
+  [/^(public|static)$/, 'Archivos que se sirven tal cual, sin pasar por el build.'],
+  [/^(tests?|__tests__|spec|e2e|cypress)$/, 'Pruebas automáticas. No forman parte de la app que se publica.'],
+  [/^(__mocks__|mocks|fixtures)$/, 'Datos y objetos falsos que usan las pruebas.'],
+  [/^(docs?|documentation)$/, 'Documentación del proyecto.'],
+  [/^(scripts|bin|tools)$/, 'Scripts de apoyo: tareas de build, despliegue o mantenimiento.'],
+  [/^(config|configs|settings)$/, 'Configuración de la app o de sus herramientas.'],
+  [/^(constants?)$/, 'Valores fijos que se usan en varios sitios.'],
+  [/^(i18n|locales?|lang|translations)$/, 'Textos traducidos a cada idioma.'],
+  [/^(server|backend)$/, 'Código que se ejecuta en el servidor.'],
+  [/^(client|frontend|web)$/, 'Código que se ejecuta en el navegador.'],
+  [/^(packages|apps)$/, 'Monorepo: cada subcarpeta es un paquete o una app independiente.'],
+  [/^\.github$/, 'Configuración de GitHub: automatizaciones (Actions), plantillas de issues y PRs.'],
+  [/^workflows$/, 'Automatizaciones de GitHub Actions (tests, despliegues) que se ejecutan en cada push o PR.'],
+  [/^\.vscode$/, 'Ajustes de VS Code para este proyecto: depuración, tareas y extensiones recomendadas.'],
+  [/^\.husky$/, 'Hooks de git: comprobaciones que se ejecutan antes de cada commit o push.'],
+  [/^(media)$/, 'Recursos multimedia del proyecto.'],
+  [/^node_modules$/, 'Dependencias instaladas por npm. No se editan: se regeneran con npm install.'],
+  [/^(dist|out|build|storybook-static)$/, 'Resultado del build, generado automáticamente. No se edita a mano.'],
+  [/^coverage$/, 'Informe de cobertura de los tests, generado automáticamente.'],
+  [/^\.(next|nuxt|svelte-kit|angular|turbo|cache|parcel-cache|expo|dart_tool)$/, 'Caché o build interno del framework. Se regenera solo.'],
+  [/^\.git$/, 'Historial de git del proyecto. No se toca a mano.'],
+  [/^(\.venv|venv)$/, 'Entorno virtual de Python con las dependencias instaladas.'],
+  [/^__pycache__$/, 'Bytecode compilado de Python. Se regenera solo.'],
+  [/^target$/, 'Resultado de compilación (Rust, Java/Maven…). Generado automáticamente.'],
+  [/^vendor$/, 'Dependencias de terceros copiadas en el proyecto (PHP, Go…).'],
+  [/^obj$/, 'Archivos intermedios de compilación de .NET.'],
+  [/^Pods$/, 'Dependencias de iOS instaladas por CocoaPods.'],
+  [/^\.gradle$/, 'Caché de Gradle.'],
+  [/^\.idea$/, 'Ajustes de los IDE de JetBrains.'],
+  [/^\.yarn$/, 'Caché y binarios de Yarn.'],
+];
+
+const FILES: Array<[RegExp, string]> = [
+  [/^package\.json$/, 'Ficha del proyecto: nombre, dependencias y scripts (npm run …). La lee npm; ningún archivo de código la importa.'],
+  [/^(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?)$/, 'Versiones exactas de todas las dependencias instaladas. Se genera solo: no se edita a mano.'],
+  [/^tsconfig(\..+)?\.json$/, 'Reglas del compilador de TypeScript y alias de rutas. La usan el editor y el build.'],
+  [/^jsconfig\.json$/, 'Ayuda al editor a entender el JavaScript del proyecto (rutas y alias).'],
+  [/^vite\.config\./, 'Configuración de Vite: servidor de desarrollo y build.'],
+  [/^webpack\.config\./, 'Configuración de webpack: cómo se empaqueta el código.'],
+  [/^next\.config\./, 'Configuración de Next.js.'],
+  [/^nuxt\.config\./, 'Configuración de Nuxt.'],
+  [/^(tailwind|postcss)\.config\./, 'Configuración de los estilos (Tailwind / PostCSS).'],
+  [/^(jest|vitest|playwright|cypress)\.config\./, 'Configuración de las pruebas automáticas.'],
+  [/^(babel\.config\.|\.babelrc)/, 'Configuración de Babel: cómo se traduce el JavaScript moderno.'],
+  [/^(\.eslintrc.*|eslint\.config\.)/, 'Reglas de estilo y errores comunes que revisa ESLint.'],
+  [/^(\.prettierrc.*|prettier\.config\.)/, 'Formato automático del código (Prettier).'],
+  [/^\.editorconfig$/, 'Ajustes de formato básicos (tabs, espacios) que respetan casi todos los editores.'],
+  [/^\.gitignore$/, 'Archivos y carpetas que git no debe guardar (dependencias, builds, secretos).'],
+  [/^\.gitattributes$/, 'Reglas de git para tipos de archivo (finales de línea, binarios).'],
+  [/^\.env\.(example|sample|template)$/, 'Plantilla de variables de entorno. Cópiala como .env y rellénala.'],
+  [/^\.env(\..+)?$/, 'Variables de entorno y posibles secretos. No debería subirse al repositorio.'],
+  [/^\.npmrc$/, 'Configuración de npm para este proyecto.'],
+  [/^\.nvmrc$/, 'Versión de Node.js que espera el proyecto.'],
+  [/^\.vscodeignore$/, 'Archivos que no se incluyen al empaquetar la extensión de VS Code.'],
+  [/^readme(\..+)?$/i, 'Presentación del proyecto e instrucciones para arrancarlo. Buen primer archivo para leer.'],
+  [/^(license|licence)(\..+)?$/i, 'Licencia: qué se puede hacer con este código.'],
+  [/^changelog(\..+)?$/i, 'Historial de cambios por versión.'],
+  [/^contributing(\..+)?$/i, 'Guía para quien quiera contribuir al proyecto.'],
+  [/^dockerfile$/i, 'Receta para construir la imagen de Docker de la app.'],
+  [/^(docker-)?compose\.ya?ml$|^docker-compose\./, 'Levanta varios contenedores juntos (app, base de datos…).'],
+  [/^makefile$/i, 'Atajos de comandos: make build, make test…'],
+  [/^requirements(-.+)?\.txt$/, 'Dependencias de Python que instala pip.'],
+  [/^pyproject\.toml$/, 'Ficha del proyecto de Python: dependencias y herramientas.'],
+  [/^index\.html?$/, 'Página HTML base. El navegador la carga primero y desde aquí arranca el código.'],
+  [/^launch\.json$/, 'Configuraciones de depuración de VS Code (lo que se ejecuta al pulsar F5).'],
+  [/^tasks\.json$/, 'Tareas de VS Code, como compilar antes de depurar.'],
+  [/^settings\.json$/, 'Ajustes de VS Code para este proyecto.'],
+  [/^extensions\.json$/, 'Extensiones de VS Code recomendadas para trabajar en este proyecto.'],
+  [/\.d\.ts$/, 'Solo declara tipos de TypeScript. No genera código al compilar.'],
+];
+
+export function describeDir(name: string): string | undefined {
+  const n = name.toLowerCase();
+  return DIRS.find(([re]) => re.test(n))?.[1];
+}
+
+export function describeFile(name: string): string | undefined {
+  return FILES.find(([re]) => re.test(name) || re.test(name.toLowerCase()))?.[1];
+}

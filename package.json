@@ -1,0 +1,513 @@
+{
+  "name": "glowpath-explorer",
+  "displayName": "Glowpath: Neon File Explorer",
+  "description": "Animated neon file explorer that maps your project: glowing paths from the root, import / dependency graph (Uses · Used by), Git and problem colors, and everything the native explorer does.",
+  "version": "1.0.0",
+  "publisher": "khevingm",
+  "sponsor": {
+    "url": "https://ko-fi.com/khevinmarcelo"
+  },
+  "icon": "media/glowpath.png",
+  "galleryBanner": {
+    "color": "#0b0f1a",
+    "theme": "dark"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Education",
+    "Other"
+  ],
+  "keywords": [
+    "file explorer",
+    "explorer",
+    "file tree",
+    "tree view",
+    "sidebar",
+    "project structure",
+    "folder structure",
+    "code map",
+    "codebase map",
+    "dependency graph",
+    "import graph",
+    "dependencies",
+    "imports",
+    "code navigation",
+    "navigation",
+    "architecture",
+    "visualization",
+    "visualizer",
+    "onboarding",
+    "productivity",
+    "git",
+    "react",
+    "typescript",
+    "javascript",
+    "vue",
+    "svelte",
+    "python",
+    "neon",
+    "glow",
+    "animated"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "glowpath",
+          "title": "Glowpath",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "glowpath": [
+        {
+          "type": "webview",
+          "id": "glowpath.tree",
+          "name": "Proyecto"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "glowpath.refresh",
+        "title": "Volver a analizar el proyecto",
+        "category": "Glowpath",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "glowpath.replay",
+        "title": "Repetir la cascada",
+        "category": "Glowpath",
+        "icon": "$(play)"
+      },
+      {
+        "command": "glowpath.collapseAll",
+        "title": "Contraer todo",
+        "category": "Glowpath",
+        "icon": "$(collapse-all)"
+      },
+      {
+        "command": "glowpath.ctx.newFile",
+        "title": "Nuevo archivo...",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.newFolder",
+        "title": "Nueva carpeta...",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.openToSide",
+        "title": "Abrir en el lateral",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.revealInOS",
+        "title": "Mostrar en el explorador del sistema",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.revealInExplorer",
+        "title": "Mostrar en el explorador de VS Code",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.openInTerminal",
+        "title": "Abrir en terminal integrado",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.findInFolder",
+        "title": "Buscar en la carpeta...",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.selectForCompare",
+        "title": "Seleccionar para comparar",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.compareWithSelected",
+        "title": "Comparar con seleccionado",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.cut",
+        "title": "Cortar",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.copy",
+        "title": "Copiar",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.paste",
+        "title": "Pegar",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.copyPath",
+        "title": "Copiar ruta de acceso",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.copyRelativePath",
+        "title": "Copiar ruta de acceso relativa",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.rename",
+        "title": "Cambiar nombre...",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.delete",
+        "title": "Eliminar",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.newFile",
+        "title": "Nuevo archivo...",
+        "category": "Glowpath",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "glowpath.newFolder",
+        "title": "Nueva carpeta...",
+        "category": "Glowpath",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "glowpath.ctx.compareSelected",
+        "title": "Comparar seleccionados",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.importFiles",
+        "title": "Copiar archivos aquí...",
+        "category": "Glowpath"
+      },
+      {
+        "command": "glowpath.ctx.openWith",
+        "title": "Abrir con...",
+        "category": "Glowpath"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "glowpath.newFile",
+          "when": "view == glowpath.tree",
+          "group": "navigation@0"
+        },
+        {
+          "command": "glowpath.newFolder",
+          "when": "view == glowpath.tree",
+          "group": "navigation@0"
+        },
+        {
+          "command": "glowpath.replay",
+          "when": "view == glowpath.tree",
+          "group": "navigation@1"
+        },
+        {
+          "command": "glowpath.collapseAll",
+          "when": "view == glowpath.tree",
+          "group": "navigation@2"
+        },
+        {
+          "command": "glowpath.refresh",
+          "when": "view == glowpath.tree",
+          "group": "navigation@3"
+        }
+      ],
+      "webview/context": [
+        {
+          "command": "glowpath.ctx.newFile",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(folder|root)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "glowpath.ctx.newFolder",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(folder|root)$/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "glowpath.ctx.importFiles",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(folder|root)$/",
+          "group": "navigation@3"
+        },
+        {
+          "command": "glowpath.ctx.openToSide",
+          "when": "webviewId == 'glowpath.tree' && webviewSection == 'file'",
+          "group": "navigation@3"
+        },
+        {
+          "command": "glowpath.ctx.openWith",
+          "when": "webviewId == 'glowpath.tree' && webviewSection == 'file' && !glowpath.multiSelect",
+          "group": "navigation@4"
+        },
+        {
+          "command": "glowpath.ctx.revealInOS",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder|root)$/",
+          "group": "navigation@10"
+        },
+        {
+          "command": "glowpath.ctx.revealInExplorer",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder)$/ && !glowpath.multiSelect",
+          "group": "navigation@11"
+        },
+        {
+          "command": "glowpath.ctx.openInTerminal",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder|root)$/",
+          "group": "navigation@12"
+        },
+        {
+          "command": "glowpath.ctx.findInFolder",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(folder|root)$/",
+          "group": "4_search@1"
+        },
+        {
+          "command": "glowpath.ctx.selectForCompare",
+          "when": "webviewId == 'glowpath.tree' && webviewSection == 'file' && !glowpath.multiSelect",
+          "group": "3_compare@1"
+        },
+        {
+          "command": "glowpath.ctx.compareWithSelected",
+          "when": "webviewId == 'glowpath.tree' && webviewSection == 'file' && glowpath.compareSelected && !glowpath.multiSelect",
+          "group": "3_compare@2"
+        },
+        {
+          "command": "glowpath.ctx.cut",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder)$/",
+          "group": "5_cutcopypaste@1"
+        },
+        {
+          "command": "glowpath.ctx.copy",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder)$/",
+          "group": "5_cutcopypaste@2"
+        },
+        {
+          "command": "glowpath.ctx.paste",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(folder|root)$/ && glowpath.canPaste",
+          "group": "5_cutcopypaste@3"
+        },
+        {
+          "command": "glowpath.ctx.copyPath",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder|root)$/",
+          "group": "6_copypath@1"
+        },
+        {
+          "command": "glowpath.ctx.copyRelativePath",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder)$/",
+          "group": "6_copypath@2"
+        },
+        {
+          "command": "glowpath.ctx.rename",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder)$/ && !glowpath.multiSelect",
+          "group": "7_modification@1"
+        },
+        {
+          "command": "glowpath.ctx.delete",
+          "when": "webviewId == 'glowpath.tree' && webviewSection =~ /^(file|folder)$/",
+          "group": "7_modification@2"
+        },
+        {
+          "command": "glowpath.ctx.compareSelected",
+          "when": "webviewId == 'glowpath.tree' && webviewSection == 'file' && glowpath.multiCount == 2",
+          "group": "3_compare@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "glowpath.ctx.newFile",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.newFolder",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.openToSide",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.revealInOS",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.revealInExplorer",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.openInTerminal",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.findInFolder",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.selectForCompare",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.compareWithSelected",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.cut",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.copy",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.paste",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.copyPath",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.copyRelativePath",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.rename",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.delete",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.compareSelected",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.importFiles",
+          "when": "false"
+        },
+        {
+          "command": "glowpath.ctx.openWith",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Glowpath",
+      "properties": {
+        "glowpath.lazyFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "node_modules",
+            ".git",
+            "dist",
+            "out",
+            "build",
+            "coverage",
+            ".next",
+            ".nuxt",
+            ".turbo",
+            ".cache",
+            "__pycache__",
+            ".venv",
+            "venv",
+            "target",
+            "vendor",
+            "obj",
+            "Pods",
+            ".gradle",
+            ".idea",
+            ".angular",
+            ".svelte-kit",
+            ".parcel-cache",
+            ".dart_tool",
+            ".expo",
+            ".yarn",
+            "storybook-static"
+          ],
+          "description": "Nombres de carpetas pesadas (dependencias o código generado). Se muestran en el árbol, pero su contenido se lee al abrirlas y sus imports no se analizan. No se oculta nada: para ocultar, usa files.exclude de VS Code, como en el explorador nativo."
+        },
+        "glowpath.maxFiles": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 500,
+          "description": "Número de archivos que se leen al abrir el proyecto. Las carpetas que no entren se muestran igualmente y se cargan al abrirlas."
+        },
+        "glowpath.followActiveEditor": {
+          "type": "boolean",
+          "default": true,
+          "description": "Selecciona en el explorador el archivo que abres en el editor."
+        },
+        "glowpath.animations": {
+          "type": "boolean",
+          "default": true,
+          "description": "Activa la cascada y el flujo de luz. Se desactivan solos si el sistema pide reducir el movimiento."
+        },
+        "glowpath.fastOpen": {
+          "type": "boolean",
+          "default": true,
+          "description": "Abre los archivos directamente desde la interfaz de VS Code, sin pasar por el proceso de extensiones (más rápido, como el explorador nativo). Si falla, la extensión vuelve sola al método estándar."
+        },
+        "glowpath.neonColor": {
+          "type": "string",
+          "enum": [
+            "menta",
+            "fucsia",
+            "verde",
+            "azul",
+            "violeta",
+            "magenta",
+            "cian",
+            "rosa",
+            "lima"
+          ],
+          "default": "menta",
+          "enumDescriptions": [
+            "Menta neón #06FFA5 (por defecto).",
+            "Fucsia neón #D9048E.",
+            "Verde neón #39FF14.",
+            "Azul eléctrico #0034FF.",
+            "Violeta #8338EC.",
+            "Magenta #FF00FF.",
+            "Cian #00FFFF.",
+            "Rosa neón #FF0080.",
+            "Lima #C6FF33."
+          ],
+          "description": "Color del neón de las tuberías y la selección. También se cambia con los puntos de color del panel de detalle. Los colores de «Usa» y «Lo usan» se ajustan para no confundirse con él."
+        },
+        "glowpath.focusMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Atenúa los archivos no relacionados con el seleccionado, para centrarte en él y sus conexiones."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
