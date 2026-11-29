@@ -6,6 +6,8 @@
  * lenguaje (TypeScript) ofrecen actualizar los imports, como en el explorador nativo.
  */
 import * as vscode from 'vscode';
+
+const t = (message: string, ...args: Array<string | number | boolean>) => vscode.l10n.t(message, ...args);
 import * as path from 'path';
 
 export interface FileOpsHost {
@@ -27,7 +29,7 @@ export class FileOps {
   /* ---------- utilidades ---------- */
   private root(): vscode.Uri {
     const f = this.host.folder();
-    if (!f) throw new Error('No hay ninguna carpeta abierta.');
+    if (!f) throw new Error(t('No folder is open.'));
     return f.uri;
   }
   uri(rel: string): vscode.Uri {
@@ -47,9 +49,9 @@ export class FileOps {
   private join(dir: string, name: string) { return dir ? `${dir}/${name}` : name; }
   private validName(name: string): string | undefined {
     const n = name.trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
-    if (!n) return 'Escribe un nombre.';
-    if (n.split('/').some(s => s === '.' || s === '..')) return 'El nombre no puede contener «.» ni «..» como carpeta.';
-    if (/[<>:"|?*\x00-\x1f]/.test(n)) return 'El nombre contiene caracteres no permitidos (< > : " | ? *).';
+    if (!n) return t('Type a name.');
+    if (n.split('/').some(s => s === '.' || s === '..')) return t('The name cannot contain "." or ".." as a folder.');
+    if (/[<>:"|?*\x00-\x1f]/.test(n)) return t('The name contains characters that are not allowed (< > : " | ? *).');
     return undefined;
   }
   private fail(msg: string) { void vscode.window.showErrorMessage(msg); }
@@ -72,13 +74,13 @@ export class FileOps {
         const target = this.join(parent, name);
         if (target === msg.path) return;
         // Cambiar solo mayúsculas/minúsculas en Windows: el archivo "ya existe" pero es el mismo.
-        if (target.toLowerCase() !== msg.path.toLowerCase() && await this.exists(target)) { this.fail(`Ya existe «${name}» en esta carpeta.`); return; }
+        if (target.toLowerCase() !== msg.path.toLowerCase() && await this.exists(target)) { this.fail(t("'{0}' already exists in this folder.", name)); return; }
         await this.moveAll([[msg.path, target]]);
         this.host.post({ type: 'selectAfter', path: target });
       } else if (msg.mode === 'newFile' || msg.mode === 'newFolder') {
         const dir = msg.dir ?? '';
         const target = this.join(dir, name);
-        if (await this.exists(target)) { this.fail(`Ya existe «${name}» en esta carpeta.`); return; }
+        if (await this.exists(target)) { this.fail(t("'{0}' already exists in this folder.", name)); return; }
         if (msg.mode === 'newFolder') {
           await vscode.workspace.fs.createDirectory(this.uri(target));
         } else {
@@ -91,7 +93,7 @@ export class FileOps {
         this.host.post({ type: 'selectAfter', path: target });
       }
     } catch (e) {
-      this.fail(`No se pudo completar la operación: ${e instanceof Error ? e.message : e}`);
+      this.fail(t('The operation could not be completed: {0}', String(e instanceof Error ? e.message : e)));
     }
   }
 
@@ -101,18 +103,18 @@ export class FileOps {
     for (const src of sources) {
       const parent = posix.dirname(src) === '.' ? '' : posix.dirname(src);
       if (parent === targetDir) continue; // ya está ahí
-      if (targetDir === src || targetDir.startsWith(src + '/')) { this.fail(`No se puede mover «${posix.basename(src)}» dentro de sí misma.`); return; }
+      if (targetDir === src || targetDir.startsWith(src + '/')) { this.fail(t("Cannot move '{0}' into itself.", posix.basename(src))); return; }
       pairs.push([src, this.join(targetDir, posix.basename(src))]);
     }
     if (!pairs.length) return;
-    for (const [, to] of pairs) if (await this.exists(to)) { this.fail(`Ya existe «${posix.basename(to)}» en la carpeta de destino.`); return; }
+    for (const [, to] of pairs) if (await this.exists(to)) { this.fail(t("'{0}' already exists in the destination folder.", posix.basename(to))); return; }
 
     const cfg = vscode.workspace.getConfiguration('explorer');
     if (cfg.get<boolean>('confirmDragAndDrop', true)) {
-      const what = pairs.length === 1 ? `«${posix.basename(pairs[0][0])}»` : `${pairs.length} elementos`;
-      const where = targetDir ? `«${posix.basename(targetDir)}»` : 'la raíz del proyecto';
-      const MOVE = 'Mover', ALWAYS = 'Mover y no volver a preguntar';
-      const pick = await vscode.window.showWarningMessage(`¿Seguro que quieres mover ${what} a ${where}?`, { modal: true }, MOVE, ALWAYS);
+      const what = pairs.length === 1 ? `'${posix.basename(pairs[0][0])}'` : t('{0} items', pairs.length);
+      const where = targetDir ? `'${posix.basename(targetDir)}'` : t('the project root');
+      const MOVE = t('Move'), ALWAYS = t("Move and don't ask again");
+      const pick = await vscode.window.showWarningMessage(t('Are you sure you want to move {0} into {1}?', what, where), { modal: true }, MOVE, ALWAYS);
       if (!pick) return;
       // Mismo ajuste que usa el explorador nativo.
       if (pick === ALWAYS) await cfg.update('confirmDragAndDrop', false, vscode.ConfigurationTarget.Global);
@@ -124,7 +126,7 @@ export class FileOps {
   private async moveAll(pairs: Array<[string, string]>) {
     const edit = new vscode.WorkspaceEdit();
     for (const [from, to] of pairs) edit.renameFile(this.uri(from), this.uri(to), { overwrite: false });
-    if (!await vscode.workspace.applyEdit(edit)) { this.fail('No se pudo mover o cambiar el nombre.'); return; }
+    if (!await vscode.workspace.applyEdit(edit)) { this.fail(t('Could not move or rename.')); return; }
     this.host.changed(pairs.map(p => p[1]), pairs.map(p => p[0]));
   }
 
@@ -132,14 +134,14 @@ export class FileOps {
   async delete(rels: string[]) {
     rels = rels.filter(Boolean);
     if (!rels.length) return;
-    const what = rels.length === 1 ? `«${posix.basename(rels[0])}»` : `${rels.length} elementos`;
+    const what = rels.length === 1 ? `'${posix.basename(rels[0])}'` : t('{0} items', rels.length);
     const cfg = vscode.workspace.getConfiguration('explorer');
     if (cfg.get<boolean>('confirmDelete', true)) {
-      const DEL = 'Mover a la papelera';
+      const DEL = t('Move to Trash');
       const isFolder = rels.length === 1 && await this.isDir(rels[0]);
       const pick = await vscode.window.showWarningMessage(
-        `¿Seguro que quieres eliminar ${what}${isFolder ? ' y todo su contenido' : ''}?`,
-        { modal: true, detail: 'Podrás restaurarlo desde la papelera.' }, DEL);
+        isFolder ? t('Are you sure you want to delete {0} and its contents?', what) : t('Are you sure you want to delete {0}?', what),
+        { modal: true, detail: t('You can restore it from the Trash.') }, DEL);
       if (pick !== DEL) return;
     }
     const done: string[] = [];
@@ -149,11 +151,11 @@ export class FileOps {
         done.push(rel);
       } catch {
         // Sin papelera disponible (p. ej. en remoto): se pide confirmación para borrar definitivamente.
-        const FOREVER = 'Eliminar permanentemente';
-        const pick = await vscode.window.showWarningMessage(`No se pudo mover «${posix.basename(rel)}» a la papelera. ¿Eliminarlo permanentemente?`, { modal: true, detail: 'Esta acción no se puede deshacer.' }, FOREVER);
+        const FOREVER = t('Delete Permanently');
+        const pick = await vscode.window.showWarningMessage(t("Could not move '{0}' to the Trash. Delete it permanently?", posix.basename(rel)), { modal: true, detail: t('This action cannot be undone.') }, FOREVER);
         if (pick !== FOREVER) continue;
         try { await vscode.workspace.fs.delete(this.uri(rel), { recursive: true, useTrash: false }); done.push(rel); }
-        catch (e) { this.fail(`No se pudo eliminar «${posix.basename(rel)}»: ${e instanceof Error ? e.message : e}`); }
+        catch (e) { this.fail(t("Could not delete '{0}': {1}", posix.basename(rel), String(e instanceof Error ? e.message : e))); }
       }
     }
     this.host.changed([], done);
@@ -181,10 +183,10 @@ export class FileOps {
     }
     const created: string[] = [];
     for (const src of paths) {
-      if (dir === src || dir.startsWith(src + '/')) { this.fail(`No se puede pegar «${posix.basename(src)}» dentro de sí misma.`); continue; }
+      if (dir === src || dir.startsWith(src + '/')) { this.fail(t("Cannot paste '{0}' into itself.", posix.basename(src))); continue; }
       const target = await this.freeName(dir, posix.basename(src));
       try { await vscode.workspace.fs.copy(this.uri(src), this.uri(target), { overwrite: false }); created.push(target); }
-      catch (e) { this.fail(`No se pudo copiar «${posix.basename(src)}»: ${e instanceof Error ? e.message : e}`); }
+      catch (e) { this.fail(t("Could not copy '{0}': {1}", posix.basename(src), String(e instanceof Error ? e.message : e))); }
     }
     this.host.changed(created, []);
     if (created.length === 1) this.host.post({ type: 'selectAfter', path: created[0] });
@@ -249,7 +251,7 @@ export class FileOps {
     const dir = await this.dirOf(msg.target ?? '');
     const MAX = 1024 * 1024 * 1024; // 1 GB por arrastre
     if (msg.size > MAX) {
-      this.fail(`Son ${(msg.size / 1048576).toFixed(0)} MB: demasiado para copiar arrastrando. Usa «Copiar archivos aquí…» o el explorador del sistema.`);
+      this.fail(t("That's {0} MB: too much to copy by dragging. Use 'Copy Files Here...' or your system's file manager.", (msg.size / 1048576).toFixed(0)));
       this.host.post({ type: 'importGo', batch: msg.batch, cancel: true });
       return;
     }
@@ -257,10 +259,10 @@ export class FileOps {
     for (const name of msg.top) {
       const target = this.join(dir, name);
       if (!await this.exists(target)) { rename[name] = name; continue; }
-      const REPLACE = 'Reemplazar', BOTH = 'Conservar ambos';
+      const REPLACE = t('Replace'), BOTH = t('Keep Both');
       const pick = await vscode.window.showWarningMessage(
-        `Ya existe «${name}» en ${dir ? `«${posix.basename(dir)}»` : 'la raíz del proyecto'}. ¿Quieres reemplazarlo?`,
-        { modal: true, detail: 'Al reemplazarlo, el actual se mueve a la papelera.' }, REPLACE, BOTH);
+        t("'{0}' already exists in {1}. Do you want to replace it?", name, dir ? `'${posix.basename(dir)}'` : t('the project root')),
+        { modal: true, detail: t('The current one will be moved to the Trash.') }, REPLACE, BOTH);
       if (!pick) { this.host.post({ type: 'importGo', batch: msg.batch, cancel: true }); return; }
       if (pick === REPLACE) {
         try { await vscode.workspace.fs.delete(this.uri(target), { recursive: true, useTrash: true }); }
@@ -273,7 +275,7 @@ export class FileOps {
     const state = { dir, rename, created: new Set<string>(), failed: 0, chain: Promise.resolve() } as { dir: string; rename: Record<string, string>; created: Set<string>; failed: number; chain: Promise<void>; finish?: () => void };
     this.imports.set(msg.batch, state);
     void vscode.window.withProgress(
-      { location: vscode.ProgressLocation.Notification, title: `Copiando ${msg.count} ${msg.count === 1 ? 'archivo' : 'archivos'} al proyecto…` },
+      { location: vscode.ProgressLocation.Notification, title: msg.count === 1 ? t('Copying 1 file into the project…') : t('Copying {0} files into the project…', msg.count) },
       () => new Promise<void>(resolve => { state.finish = resolve; }),
     );
     this.host.post({ type: 'importGo', batch: msg.batch, rename });
@@ -312,7 +314,7 @@ export class FileOps {
       st.created.add(this.importTarget(st, msg.rel.split('/')[0]));
     } catch (e) {
       st.failed++;
-      this.host.log.warn(`No se pudo copiar «${msg.rel}»: ${e instanceof Error ? e.message : e}`);
+      this.host.log.warn(`Could not copy '${msg.rel}': ${e instanceof Error ? e.message : e}`);
     }
   }
 
@@ -327,26 +329,26 @@ export class FileOps {
     const firstTop = Object.values(st.rename)[0];
     if (firstTop) this.host.post({ type: 'selectAfter', path: this.join(st.dir, firstTop) });
     const problems = st.failed + (msg.skipped ?? 0);
-    if (problems) this.fail(`${problems} ${problems === 1 ? 'elemento no se pudo copiar' : 'elementos no se pudieron copiar'}. Revisa «Salida → Glowpath».`);
+    if (problems) this.fail(problems === 1 ? t("1 item could not be copied. See 'Output → Glowpath'.") : t("{0} items could not be copied. See 'Output → Glowpath'.", problems));
   }
 
   /** Alternativa que siempre funciona: elegir archivos con el diálogo del sistema. */
   async importFromDialog(at: string) {
     const dir = await this.dirOf(at);
-    const uris = await vscode.window.showOpenDialog({ canSelectMany: true, canSelectFiles: true, canSelectFolders: false, openLabel: 'Copiar aquí', title: `Copiar archivos a ${dir || 'la raíz del proyecto'}` });
+    const uris = await vscode.window.showOpenDialog({ canSelectMany: true, canSelectFiles: true, canSelectFolders: false, openLabel: t('Copy Here'), title: t('Copy Files to {0}', dir || t('the project root')) });
     if (!uris?.length) return;
     const created: string[] = [];
     for (const src of uris) {
       const name = posix.basename(src.path);
       let target = this.join(dir, name);
       if (await this.exists(target)) {
-        const REPLACE = 'Reemplazar', BOTH = 'Conservar ambos';
-        const pick = await vscode.window.showWarningMessage(`Ya existe «${name}». ¿Quieres reemplazarlo?`, { modal: true }, REPLACE, BOTH);
+        const REPLACE = t('Replace'), BOTH = t('Keep Both');
+        const pick = await vscode.window.showWarningMessage(t("'{0}' already exists. Do you want to replace it?", name), { modal: true }, REPLACE, BOTH);
         if (!pick) continue;
         if (pick === BOTH) target = await this.freeName(dir, name);
       }
       try { await vscode.workspace.fs.copy(src, this.uri(target), { overwrite: true }); created.push(target); }
-      catch (e) { this.fail(`No se pudo copiar «${name}»: ${e instanceof Error ? e.message : e}`); }
+      catch (e) { this.fail(t("Could not copy '{0}': {1}", name, String(e instanceof Error ? e.message : e))); }
     }
     this.host.changed(created, []);
     if (created.length) this.host.post({ type: 'selectAfter', path: created[0] });

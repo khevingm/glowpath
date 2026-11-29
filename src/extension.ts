@@ -4,6 +4,8 @@ import { loadIconTheme } from './iconTheme';
 import { FileOps } from './fileOps';
 import { Decorations } from './decorations';
 
+const t = (message: string, ...args: Array<string | number | boolean>) => vscode.l10n.t(message, ...args);
+
 export function activate(context: vscode.ExtensionContext) {
   const provider = new NeonExplorerProvider(context);
   context.subscriptions.push(
@@ -157,7 +159,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
         if (bad) { slowWindows++; okWindows = 0; } else { okWindows++; slowWindows = 0; }
         if (!this.slow && slowWindows >= 3) {
           this.slow = true;
-          this.log.warn(`El proceso de extensiones de VS Code va lento (retraso medio ${Math.round(avg)} ms, máximo ${max} ms). Otra extensión lo está ocupando: revisa "Developer: Show Running Extensions".`);
+          this.log.warn(`The VS Code extension host is slow (average delay ${Math.round(avg)} ms, max ${max} ms). Another extension is keeping it busy: check "Developer: Show Running Extensions".`);
           if (!this.healthDismissed) this.post({ type: 'health', slow: true, lag: Math.round(avg) });
         } else if (this.slow && okWindows >= 3) {
           this.slow = false;
@@ -182,7 +184,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
       }
       this.post({ type: 'iconTheme', data: data ?? null });
     } catch (err) {
-      this.log.warn(`No se pudo cargar el tema de iconos: ${err}`);
+      this.log.warn(`Could not load the file icon theme: ${err}`);
       this.post({ type: 'iconTheme', data: null });
     }
   }
@@ -249,19 +251,19 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
       const t0 = Date.now();
       await scanner.listFiles(cts.token);
       if (cts.token.isCancellationRequested) return;
-      this.log.info(`Árbol de ${folder.name}: ${scanner.fileCount} archivos listados en ${Date.now() - t0} ms`);
+      this.log.info(`Tree of ${folder.name}: ${scanner.fileCount} files listed in ${Date.now() - t0} ms`);
       // Si ya hay un mapa en caché, se conserva hasta tener los imports nuevos (evita que los arcos parpadeen).
       if (!this.graph) this.publish(await scanner.build());
       const t1 = Date.now();
       await scanner.parseAll(cts.token);
       if (cts.token.isCancellationRequested) return;
       const g = await scanner.build();
-      this.log.info(`Imports analizados en ${Date.now() - t1} ms en ${scanner.analyzerMode} (total ${Date.now() - t0} ms)`);
+      this.log.info(`Imports analyzed in ${Date.now() - t1} ms on ${scanner.analyzerMode} (total ${Date.now() - t0} ms)`);
       this.publish(g);
       const key = this.cacheKey();
       if (key && scanner.fileCount <= 20000) void this.context.workspaceState.update(key, g);
       this.busyUntil = Date.now() + 5000;
-    })().catch(err => { if (!cts.token.isCancellationRequested) this.log.error(`Error al analizar el proyecto: ${err}`); });
+    })().catch(err => { if (!cts.token.isCancellationRequested) this.log.error(`Error while analyzing the project: ${err}`); });
   }
 
   private publish(graph: unknown) {
@@ -305,7 +307,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
       if (this.pendingFast !== req) return;
       this.pendingFast = undefined;
       this.fastOpenBroken = true;
-      this.log.warn(`La apertura directa no funcionó con ${path}: se vuelve a vscode.open para esta sesión.`);
+      this.log.warn(`Direct open did not work for ${path}: falling back to vscode.open for this session.`);
       this.post({ type: 'settings', settings: this.settings() });
       if (this.scanner) void vscode.commands.executeCommand('vscode.open', this.scanner.uriOf(path), { preview: !pin, preserveFocus: !pin });
     }, 600), 2500);
@@ -316,7 +318,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
     if (!this.pendingFast || !this.scanner) return;
     const uri = this.activeUri();
     if (uri && this.scanner.rel(uri) === this.pendingFast.path) {
-      this.log.info(`${this.pendingFast.path} · apertura directa · editor activo tras ${Date.now() - this.pendingFast.t} ms (medido al llegar el aviso a la extensión)`);
+      this.log.info(`${this.pendingFast.path} · direct open · editor active after ${Date.now() - this.pendingFast.t} ms (measured when the event reached the extension)`);
       this.pendingFast = undefined;
     }
   }
@@ -347,7 +349,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
             // La vista espera este aviso para animar, así no compite con la apertura del editor.
             this.post({ type: 'opened', path: msg.path });
             if (typeof msg.t === 'number') {
-              this.log.info(`${msg.path} · clic→extensión ${received - msg.t} ms · abrir editor ${opened - received} ms · total ${opened - msg.t} ms`);
+              this.log.info(`${msg.path} · click→extension ${received - msg.t} ms · open editor ${opened - received} ms · total ${opened - msg.t} ms`);
             }
           }
         }
@@ -444,7 +446,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
       const g = await this.scanner.build();
       this.decorations.refreshIgnored();
       const sample = [...created, ...deleted, ...changed].slice(0, 3).join(', ');
-      this.log.info(`Cambios en disco (${created.size} nuevos, ${deleted.size} borrados, ${changed.size} editados: ${sample}) → mapa actualizado en ${Date.now() - t0} ms`);
+      this.log.info(`Disk changes (${created.size} created, ${deleted.size} deleted, ${changed.size} edited: ${sample}) → map updated in ${Date.now() - t0} ms`);
       this.graph = g;
       if (this.viewReady) this.post({ type: 'graph', data: g });
     }
@@ -455,7 +457,7 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
     const css = webview.asWebviewUri(vscode.Uri.joinPath(media, 'main.css'));
     const js = webview.asWebviewUri(vscode.Uri.joinPath(media, 'main.js'));
     return `<!doctype html>
-<html lang="es">
+<html lang="${vscode.env.language}">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; img-src ${webview.cspSource} data:; font-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
@@ -468,18 +470,18 @@ class NeonExplorerProvider implements vscode.WebviewViewProvider, vscode.Disposa
     <div class="tree" id="tree" data-vscode-context='{"webviewSection":"root","path":"","preventDefaultContextMenuItems":true}'>
       <svg id="pipes" aria-hidden="true"></svg>
       <div id="glass" class="glass" aria-hidden="true"></div>
-      <div id="rows" role="tree" aria-label="Archivos del proyecto"></div>
+      <div id="rows" role="tree" aria-label="${t('Project files')}"></div>
     </div>
-    <p class="msg" id="msg">Analizando el proyecto…</p>
+    <p class="msg" id="msg">${t('Analyzing the project…')}</p>
   </div>
   <div class="health" id="health" role="status" hidden>
-    <p title="Otra extensión está ocupando el proceso de extensiones de VS Code.">VS Code va lento por otra extensión</p>
+    <p title="${t('Another extension is keeping the VS Code extension host busy.')}">${t('VS Code is slow because of another extension')}</p>
     <div class="health-actions">
-      <a href="command:${RUNNING_EXTENSIONS_COMMAND}" title="Abre Extensiones en ejecución: muestra cuánto tiempo consume cada una">Ver cuál</a>
-      <button type="button" id="healthClose" title="Ocultar durante esta sesión" aria-label="Ocultar aviso durante esta sesión">×</button>
+      <a href="command:${RUNNING_EXTENSIONS_COMMAND}" title="${t('Opens Running Extensions: shows how much time each one takes')}">${t('See which')}</a>
+      <button type="button" id="healthClose" title="${t('Hide for this session')}" aria-label="${t('Hide warning for this session')}">×</button>
     </div>
   </div>
-  <div class="sash" id="sash" role="separator" aria-orientation="horizontal" aria-label="Alto del panel de detalle (arrastra o usa las flechas; doble clic para restablecer)" tabindex="0"></div>
+  <div class="sash" id="sash" role="separator" aria-orientation="horizontal" aria-label="${t('Detail panel height (drag or use the arrow keys; double-click to reset)')}" tabindex="0"></div>
   <section class="detail" id="detail" aria-live="polite" data-vscode-context='{"webviewSection":"detail"}'></section>
   <script nonce="${nonce}" src="${js}"></script>
 </body>

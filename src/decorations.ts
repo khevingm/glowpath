@@ -84,7 +84,7 @@ export class Decorations implements vscode.Disposable {
       this.refreshIgnored();
       this.schedule(0);
     } catch (e) {
-      this.host.log.warn(`No se pudo leer el estado de Git: ${e}`);
+      this.host.log.warn(`Could not read the Git status: ${e}`);
     }
   }
 
@@ -125,7 +125,7 @@ export class Decorations implements vscode.Disposable {
       const igFiles = new Set([...(await repo.checkIgnore(rest.map(abs)))].map(norm));
       for (const f of rest) if (igFiles.has(norm(abs(f)))) next.add(f);
     } catch (e) {
-      this.host.log.warn(`No se pudo consultar qué archivos ignora Git: ${e}`);
+      this.host.log.warn(`Could not check which files Git ignores: ${e}`);
       return;
     }
     this.ignored = next;

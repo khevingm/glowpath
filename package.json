@@ -2,7 +2,7 @@
   "name": "glowpath-explorer",
   "displayName": "Glowpath: Neon File Explorer",
   "description": "Animated neon file explorer that maps your project: glowing paths from the root, import / dependency graph (Uses · Used by), Git and problem colors, and everything the native explorer does.",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "publisher": "khevingm",
   "sponsor": {
     "url": "https://ko-fi.com/khevinmarcelo"
@@ -79,134 +79,134 @@
         {
           "type": "webview",
           "id": "glowpath.tree",
-          "name": "Proyecto"
+          "name": "%view.tree%"
         }
       ]
     },
     "commands": [
       {
         "command": "glowpath.refresh",
-        "title": "Volver a analizar el proyecto",
+        "title": "%command.refresh%",
         "category": "Glowpath",
         "icon": "$(refresh)"
       },
       {
         "command": "glowpath.replay",
-        "title": "Repetir la cascada",
+        "title": "%command.replay%",
         "category": "Glowpath",
         "icon": "$(play)"
       },
       {
         "command": "glowpath.collapseAll",
-        "title": "Contraer todo",
+        "title": "%command.collapseAll%",
         "category": "Glowpath",
         "icon": "$(collapse-all)"
       },
       {
         "command": "glowpath.ctx.newFile",
-        "title": "Nuevo archivo...",
+        "title": "%command.ctx.newFile%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.newFolder",
-        "title": "Nueva carpeta...",
+        "title": "%command.ctx.newFolder%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.openToSide",
-        "title": "Abrir en el lateral",
+        "title": "%command.ctx.openToSide%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.revealInOS",
-        "title": "Mostrar en el explorador del sistema",
+        "title": "%command.ctx.revealInOS%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.revealInExplorer",
-        "title": "Mostrar en el explorador de VS Code",
+        "title": "%command.ctx.revealInExplorer%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.openInTerminal",
-        "title": "Abrir en terminal integrado",
+        "title": "%command.ctx.openInTerminal%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.findInFolder",
-        "title": "Buscar en la carpeta...",
+        "title": "%command.ctx.findInFolder%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.selectForCompare",
-        "title": "Seleccionar para comparar",
+        "title": "%command.ctx.selectForCompare%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.compareWithSelected",
-        "title": "Comparar con seleccionado",
+        "title": "%command.ctx.compareWithSelected%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.cut",
-        "title": "Cortar",
+        "title": "%command.ctx.cut%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.copy",
-        "title": "Copiar",
+        "title": "%command.ctx.copy%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.paste",
-        "title": "Pegar",
+        "title": "%command.ctx.paste%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.copyPath",
-        "title": "Copiar ruta de acceso",
+        "title": "%command.ctx.copyPath%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.copyRelativePath",
-        "title": "Copiar ruta de acceso relativa",
+        "title": "%command.ctx.copyRelativePath%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.rename",
-        "title": "Cambiar nombre...",
+        "title": "%command.ctx.rename%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.delete",
-        "title": "Eliminar",
+        "title": "%command.ctx.delete%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.newFile",
-        "title": "Nuevo archivo...",
+        "title": "%command.newFile%",
         "category": "Glowpath",
         "icon": "$(new-file)"
       },
       {
         "command": "glowpath.newFolder",
-        "title": "Nueva carpeta...",
+        "title": "%command.newFolder%",
         "category": "Glowpath",
         "icon": "$(new-folder)"
       },
       {
         "command": "glowpath.ctx.compareSelected",
-        "title": "Comparar seleccionados",
+        "title": "%command.ctx.compareSelected%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.importFiles",
-        "title": "Copiar archivos aquí...",
+        "title": "%command.ctx.importFiles%",
         "category": "Glowpath"
       },
       {
         "command": "glowpath.ctx.openWith",
-        "title": "Abrir con...",
+        "title": "%command.ctx.openWith%",
         "category": "Glowpath"
       }
     ],
@@ -450,28 +450,28 @@
             ".yarn",
             "storybook-static"
           ],
-          "description": "Nombres de carpetas pesadas (dependencias o código generado). Se muestran en el árbol, pero su contenido se lee al abrirlas y sus imports no se analizan. No se oculta nada: para ocultar, usa files.exclude de VS Code, como en el explorador nativo."
+          "description": "%config.lazyFolders%"
         },
         "glowpath.maxFiles": {
           "type": "number",
           "default": 10000,
           "minimum": 500,
-          "description": "Número de archivos que se leen al abrir el proyecto. Las carpetas que no entren se muestran igualmente y se cargan al abrirlas."
+          "description": "%config.maxFiles%"
         },
         "glowpath.followActiveEditor": {
           "type": "boolean",
           "default": true,
-          "description": "Selecciona en el explorador el archivo que abres en el editor."
+          "description": "%config.followActiveEditor%"
         },
         "glowpath.animations": {
           "type": "boolean",
           "default": true,
-          "description": "Activa la cascada y el flujo de luz. Se desactivan solos si el sistema pide reducir el movimiento."
+          "description": "%config.animations%"
         },
         "glowpath.fastOpen": {
           "type": "boolean",
           "default": true,
-          "description": "Abre los archivos directamente desde la interfaz de VS Code, sin pasar por el proceso de extensiones (más rápido, como el explorador nativo). Si falla, la extensión vuelve sola al método estándar."
+          "description": "%config.fastOpen%"
         },
         "glowpath.neonColor": {
           "type": "string",
@@ -488,22 +488,22 @@
           ],
           "default": "menta",
           "enumDescriptions": [
-            "Menta neón #06FFA5 (por defecto en temas oscuros).",
-            "Fucsia neón #D9048E.",
-            "Verde neón #39FF14.",
-            "Azul eléctrico #0034FF (por defecto en temas claros).",
-            "Violeta #8338EC.",
-            "Magenta #FF00FF.",
-            "Cian #00FFFF.",
-            "Rosa neón #FF0080.",
-            "Lima #C6FF33."
+            "%config.neonColor.menta%",
+            "%config.neonColor.fucsia%",
+            "%config.neonColor.verde%",
+            "%config.neonColor.azul%",
+            "%config.neonColor.violeta%",
+            "%config.neonColor.magenta%",
+            "%config.neonColor.cian%",
+            "%config.neonColor.rosa%",
+            "%config.neonColor.lima%"
           ],
-          "markdownDescription": "Color del neón de las tuberías y la selección. Si no eliges uno, se usa **menta** en temas oscuros y **azul eléctrico** en temas claros. También se cambia con los puntos de color del panel de detalle. Los colores de «Usa» y «Lo usan» se ajustan para no confundirse con él."
+          "markdownDescription": "%config.neonColor%"
         },
         "glowpath.focusMode": {
           "type": "boolean",
           "default": false,
-          "description": "Atenúa los archivos no relacionados con el seleccionado, para centrarte en él y sus conexiones."
+          "description": "%config.focusMode%"
         }
       }
     }
@@ -517,5 +517,6 @@
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
     "typescript": "^5.4.0"
-  }
+  },
+  "l10n": "./l10n"
 }

@@ -35,6 +35,8 @@ export interface BuildInput {
   folders: GraphData['folders'];
   truncated: boolean;
   partial: boolean;
+  /** VS Code display language (descriptions of well-known folders and files). */
+  lang?: string;
 }
 
 interface Parsed { specs: string[]; comment?: string }
@@ -143,7 +145,7 @@ export class Analyzer {
 
     const dirs: Record<string, string> = {};
     for (const [d] of input.folders) {
-      const desc = describeDir(d.slice(d.lastIndexOf('/') + 1));
+      const desc = describeDir(d.slice(d.lastIndexOf("/") + 1), input.lang);
       if (desc) dirs[d] = desc;
     }
     return {
@@ -157,7 +159,7 @@ export class Analyzer {
       files: fileList.map(p => ({
         p,
         role: roleOf(p),
-        desc: this.parsed.get(p)?.comment ?? describeFile(p.slice(p.lastIndexOf('/') + 1)),
+        desc: this.parsed.get(p)?.comment ?? describeFile(p.slice(p.lastIndexOf("/") + 1), input.lang),
         imports: imports.get(p) ?? [],
         external: external.get(p) ?? 0,
       })),

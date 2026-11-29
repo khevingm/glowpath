@@ -62,11 +62,14 @@ Nothing is hidden: just like the native explorer, only paths in `files.exclude` 
 
 Glowpath is free. If it helps you, you can support its development on **[Ko-fi](https://ko-fi.com/khevinmarcelo)** ☕
 
+## Languages
+
+The interface follows VS Code's display language: **English** and **Spanish** are available.
+
 ## Known limitations
 
 - With several workspace folders open, only the first one is shown.
 - Files loaded by a framework by convention (such as Next.js pages) may appear as *orphan*.
-- The interface is currently in Spanish.
 
 ---
 
@@ -95,6 +98,10 @@ Haz clic en el icono **Glowpath** de la barra de actividad.
 - **F2** cambiar nombre · **Supr** eliminar · **Ctrl/Cmd+C / X / V** copiar, cortar y pegar.
 - Arrastra el borde superior del panel de detalle para cambiar su alto.
 - Para copiar archivos desde el sistema, arrástralos manteniendo **Mayús**, o usa **Copiar archivos aquí…** en el menú contextual.
+
+### Idiomas
+
+La interfaz sigue el idioma de VS Code: está disponible en **inglés** y **español**.
 
 ### Apoyo
 

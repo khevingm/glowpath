@@ -24,7 +24,7 @@ class AnalyzerClient {
   private local?: Analyzer;
   private seq = 0;
   private waiting = new Map<number, { resolve: (v: any) => void; reject: (e: Error) => void }>();
-  readonly mode: 'hilo aparte' | 'mismo proceso';
+  readonly mode: 'worker thread' | 'extension host';
 
   constructor(folder: vscode.WorkspaceFolder) {
     if (folder.uri.scheme === 'file') {
@@ -47,7 +47,7 @@ class AnalyzerClient {
         } catch { return undefined; }
       });
     }
-    this.mode = this.worker ? 'hilo aparte' : 'mismo proceso';
+    this.mode = this.worker ? 'worker thread' : 'extension host';
   }
 
   private call<T>(op: string, extra: Record<string, unknown> = {}): Promise<T> {
@@ -267,6 +267,7 @@ export class ProjectScanner {
       folders,
       truncated: this.truncated,
       partial: !this.parsedAll,
+      lang: vscode.env.language,
     });
   }
 }

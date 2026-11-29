@@ -2,8 +2,75 @@
 // Recibe el grafo desde la extensión y dibuja el árbol con tuberías (jerarquía) y arcos (imports).
 (function () {
   const vscode = acquireVsCodeApi();
+  // Idioma: VS Code pone su idioma en <html lang>. Base en inglés; traducción al español.
+  const I18N_ES = {
+    "Code": "Código",
+    "Test": "Test",
+    "Configuration": "Configuración",
+    "Styles": "Estilos",
+    "Documentation": "Documentación",
+    "Asset": "Recurso",
+    "File": "Archivo",
+    "entry": "entrada",
+    "No file imports it": "Ningún archivo lo importa",
+    "orphan": "huérfano",
+    "Imports {0} file(s) from this collapsed folder": "Importa {0} archivo(s) de esta carpeta cerrada",
+    "{0} file(s) in this collapsed folder use it": "{0} archivo(s) de esta carpeta cerrada lo usan",
+    "Project root folder.": "Carpeta raíz del proyecto.",
+    "Its contents load when you open it and its imports are not analyzed.": "Su contenido se carga al abrirla y sus imports no se analizan.",
+    "Neon mint": "Menta neón",
+    "Neon fuchsia": "Fucsia neón",
+    "Neon green": "Verde neón",
+    "Electric blue": "Azul eléctrico",
+    "Violet": "Violeta",
+    "Magenta": "Magenta",
+    "Cyan": "Cian",
+    "Neon pink": "Rosa neón",
+    "Lime": "Lima",
+    "Neon color": "Color del neón",
+    "Location": "Ubicación",
+    "Uses": "Usa",
+    "Used by": "Lo usan",
+    "Show details": "Mostrar detalle",
+    "Hide details": "Ocultar detalle",
+    "Show or hide details": "Mostrar u ocultar el detalle",
+    "root": "raíz",
+    "Show {0} more": "Ver {0} más",
+    "Entry point": "Punto de entrada",
+    "Widely used · {0} files depend on it": "Muy usado · {0} dependen de él",
+    "Also uses 1 external package (npm or others).": "También usa 1 paquete externo (npm u otros).",
+    "Also uses {0} external packages (npm or others).": "También usa {0} paquetes externos (npm u otros).",
+    "Analyzing the project imports… Connections will appear in a few seconds.": "Analizando los imports del proyecto… Las conexiones aparecerán en unos segundos.",
+    "Doesn't import any project file.": "No importa ningún archivo del proyecto.",
+    "No file imports it.": "Ningún archivo lo importa.",
+    "Project": "Proyecto",
+    "files": "archivos",
+    "folders": "carpetas",
+    "imports": "imports",
+    "The project is very large: some folders will be loaded and analyzed when you open them. You can raise the limit with the 'glowpath.maxFiles' setting.": "El proyecto es muy grande: algunas carpetas se cargarán y analizarán al abrirlas. Puedes subir el límite en el ajuste «glowpath.maxFiles».",
+    "Entry points": "Puntos de entrada",
+    "None detected.": "No se detectó ninguno.",
+    "Click a file to see where it comes from and what it connects to.": "Haz clic en un archivo para ver de dónde viene y con qué está conectado.",
+    "Analyzing {0}…": "Analizando {0}…",
+    "Open a folder to see its file map.": "Abre una carpeta para ver su mapa de archivos.",
+    "Contains files with errors": "Contiene archivos con errores",
+    "Contains files with warnings": "Contiene archivos con advertencias",
+    "{0} error(s)": "{0} error(es)",
+    "{0} warning(s)": "{0} advertencia(s)",
+    "Modified": "Modificado",
+    "Added": "Añadido",
+    "Untracked": "Sin seguimiento",
+    "Deleted": "Eliminado",
+    "Renamed": "Cambiado de nombre",
+    "Conflict": "Conflicto",
+    "(staged)": "(preparado)",
+    "{0} items": "{0} elementos",
+    "Drop to copy into {0}": "Soltar para copiar en {0}"
+  };
+  const LANG_ES = /^es\b/i.test(document.documentElement.lang || '');
+  const t = (s, ...a) => ((LANG_ES && I18N_ES[s]) || s).replace(/\{(\d+)\}/g, (_, i) => String(a[i]));
   const ROW = 22, PAD = 16, IND = 14, MAX_LIST = 8;
-  const ROLE_LABEL = { code: 'Código', test: 'Test', config: 'Configuración', style: 'Estilos', docs: 'Documentación', asset: 'Recurso', other: 'Archivo' };
+  const ROLE_LABEL = { code: t('Code'), test: t('Test'), config: t('Configuration'), style: t('Styles'), docs: t('Documentation'), asset: t('Asset'), other: t('File') };
   const EXT_TAG = { tsx: 'TSX', ts: 'TS', jsx: 'JSX', js: 'JS', mjs: 'MJS', cjs: 'CJS', mts: 'MTS', json: '{ }', jsonc: '{ }', md: 'MD', mdx: 'MDX', css: 'CSS', scss: 'SCSS', sass: 'SASS', less: 'LESS', html: 'HTML', htm: 'HTML', svg: 'SVG', py: 'PY', vue: 'VUE', svelte: 'SV', yml: 'YML', yaml: 'YML', toml: 'TOML', png: 'IMG', jpg: 'IMG', jpeg: 'IMG', gif: 'IMG', webp: 'IMG', ico: 'ICO', lock: 'LOCK', txt: 'TXT', sh: 'SH', ps1: 'PS1' };
 
   const $ = id => document.getElementById(id);
@@ -140,11 +207,11 @@
     };
     const rowChips = n => {
       let chips = '';
-      if (n.type === 'file' && isEntry(n)) chips += '<span class="chip c-entry">entrada</span>';
-      if (isOrphan(n)) chips += '<span class="chip c-orphan" title="Ningún archivo lo importa">huérfano</span>';
+      if (n.type === 'file' && isEntry(n)) chips += `<span class="chip c-entry">${t('entry')}</span>`;
+      if (isOrphan(n)) chips += `<span class="chip c-orphan" title="${t('No file imports it')}">${t('orphan')}</span>`;
       if (n.type === 'dir') {
-        if (outR.has(n.id)) chips += `<span class="chip c-out" title="Importa ${outR.get(n.id).length} archivo(s) de esta carpeta cerrada">+${outR.get(n.id).length}</span>`;
-        if (inR.has(n.id)) chips += `<span class="chip c-in" title="${inR.get(n.id).length} archivo(s) de esta carpeta cerrada lo usan">+${inR.get(n.id).length}</span>`;
+        if (outR.has(n.id)) chips += `<span class="chip c-out" title="${t('Imports {0} file(s) from this collapsed folder', outR.get(n.id).length)}">+${outR.get(n.id).length}</span>`;
+        if (inR.has(n.id)) chips += `<span class="chip c-in" title="${t('{0} file(s) in this collapsed folder use it', inR.get(n.id).length)}">+${inR.get(n.id).length}</span>`;
       }
       return chips + decoBadge(n);
     };
@@ -174,7 +241,7 @@
         // Con tema de iconos de VS Code se usa su icono; si no hay tema, la etiqueta de tipo (TS, JS…).
         const tag = iconTheme ? iconHtml(n) : n.type === 'file' ? `<span class="tag r-${n.role}">${esc(tagOf(n))}</span>` : '';
         const title = n.type === 'dir'
-          ? (n === model.root ? 'Carpeta raíz del proyecto.' : (model.dirs[n.id] || dirLabel(n.id)) + (n.heavy ? ' Su contenido se carga al abrirla y sus imports no se analizan.' : ''))
+          ? (n === model.root ? t('Project root folder.') : (model.dirs[n.id] || dirLabel(n.id)) + (n.heavy ? ' ' + t('Its contents load when you open it and its imports are not analyzed.') : ''))
           : (n.desc || n.id);
         return `<div class="${c.join(' ')}" role="treeitem" aria-level="${n.depth + 1}"${n.type === 'dir' ? ` aria-expanded="${state.open.has(n.id)}"` : ''} aria-selected="${n.id === state.sel}" tabindex="${n.id === state.focus ? 0 : -1}" data-id="${esc(n.id)}" title="${esc(title)}"${n === model.root ? '' : ' draggable="true"'} data-vscode-context="${esc(JSON.stringify({ webviewSection: n === model.root ? 'root' : n.type === 'dir' ? 'folder' : 'file', path: n.id, preventDefaultContextMenuItems: true }))}" style="padding-left:${x0(n.depth)}px;--k:${kOf.get(n.id) || 0}">${sock}${tag}<span class="name">${esc(n.name)}${n.type === 'dir' && n !== model.root ? '/' : ''}</span><span class="chips">${rowChips(n)}</span>${n.type === 'file' && directLinks() ? `<a class="hit" href="${esc(openHref(n.id))}" tabindex="-1" aria-hidden="true"></a>` : ''}</div>`;
       }).join('');
@@ -218,10 +285,10 @@
   }
 
   /* ---------- panel de detalle ---------- */
-  const NEONS = [['menta', 'Menta neón', '#06ffa5'], ['fucsia', 'Fucsia neón', '#d9048e'], ['verde', 'Verde neón', '#39ff14'], ['azul', 'Azul eléctrico', '#0034ff'], ['violeta', 'Violeta', '#8338ec'], ['magenta', 'Magenta', '#ff00ff'], ['cian', 'Cian', '#00ffff'], ['rosa', 'Rosa neón', '#ff0080'], ['lima', 'Lima', '#c6ff33']];
-  const neonPicker = `<span class="neon-pick" role="radiogroup" aria-label="Color del neón">${NEONS.map(([v, label, hex]) => `<button type="button" class="swatch" data-neon-pick="${v}" title="${label}" aria-label="${label}" style="--c:${hex}"></button>`).join('')}</span>`;
-  const legend = `<div class="legend"><span><i class="sw flow"></i>Ubicación</span><span><i class="sw out"></i>Usa</span><span><i class="sw in"></i>Lo usan</span>${neonPicker}</div>`;
-  const minBtn = `<button class="iconbtn" type="button" data-act="min" title="${state.detailMin ? 'Mostrar detalle' : 'Ocultar detalle'}" aria-label="Mostrar u ocultar el detalle"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>`;
+  const NEONS = [['menta', t('Neon mint'), '#06ffa5'], ['fucsia', t('Neon fuchsia'), '#d9048e'], ['verde', t('Neon green'), '#39ff14'], ['azul', t('Electric blue'), '#0034ff'], ['violeta', t('Violet'), '#8338ec'], ['magenta', t('Magenta'), '#ff00ff'], ['cian', t('Cyan'), '#00ffff'], ['rosa', t('Neon pink'), '#ff0080'], ['lima', t('Lime'), '#c6ff33']];
+  const neonPicker = `<span class="neon-pick" role="radiogroup" aria-label="${t('Neon color')}">${NEONS.map(([v, label, hex]) => `<button type="button" class="swatch" data-neon-pick="${v}" title="${label}" aria-label="${label}" style="--c:${hex}"></button>`).join('')}</span>`;
+  const legend = `<div class="legend"><span><i class="sw flow"></i>${t('Location')}</span><span><i class="sw out"></i>${t('Uses')}</span><span><i class="sw in"></i>${t('Used by')}</span>${neonPicker}</div>`;
+  const minBtn = `<button class="iconbtn" type="button" data-act="min" title="${state.detailMin ? t('Show details') : t('Hide details')}" aria-label="${t('Show or hide details')}"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>`;
 
   function depList(ids, kind) {
     const all = ids.slice().sort((a, b) => a.localeCompare(b));
@@ -229,10 +296,10 @@
     const shown = showAll ? all : all.slice(0, MAX_LIST - 1);
     const items = shown.map(id => {
       const n = model.nodes.get(id);
-      const where = n.parent.id ? n.parent.id + '/' : 'raíz';
+      const where = n.parent.id ? n.parent.id + '/' : t('root');
       return `<li class="${kind}"><button type="button" data-go="${esc(id)}" title="${esc(id)}"><span class="fn">${esc(n.name)}</span><span class="fp">${esc(where)}</span></button></li>`;
     }).join('');
-    const more = showAll ? '' : `<li><button class="more" type="button" data-more="${kind}">Ver ${all.length - shown.length} más</button></li>`;
+    const more = showAll ? '' : `<li><button class="more" type="button" data-more="${kind}">${t('Show {0} more', all.length - shown.length)}</button></li>`;
     return `<ul class="deps">${items}${more}</ul>`;
   }
 
@@ -240,28 +307,28 @@
     let h;
     if (sel && sel.type === 'file') {
       const badges = [];
-      if (isEntry(sel)) badges.push('<span class="badge b-entry">Punto de entrada</span>');
-      if (sel.importedBy.length >= 5) badges.push(`<span class="badge b-hot">Muy usado · ${sel.importedBy.length} dependen de él</span>`);
-      if (sel.role === 'test') badges.push('<span class="badge b-test">Test</span>');
-      const ext = sel.external ? `<p class="note">También usa ${sel.external} ${sel.external === 1 ? 'paquete externo' : 'paquetes externos'} (npm u otros).</p>` : '';
-      const head = `<div class="d-head"><div><p class="eyebrow">${ROLE_LABEL[sel.role] || 'Archivo'}${tagOf(sel) ? ' · ' + esc(tagOf(sel)) : ''}</p><p class="d-name">${esc(sel.name)}</p><p class="d-path">${esc(sel.id)}</p></div>${minBtn}</div>`;
+      if (isEntry(sel)) badges.push(`<span class="badge b-entry">${t('Entry point')}</span>`);
+      if (sel.importedBy.length >= 5) badges.push(`<span class="badge b-hot">${t('Widely used · {0} files depend on it', sel.importedBy.length)}</span>`);
+      if (sel.role === 'test') badges.push(`<span class="badge b-test">${t('Test')}</span>`);
+      const ext = sel.external ? `<p class="note">${sel.external === 1 ? t('Also uses 1 external package (npm or others).') : t('Also uses {0} external packages (npm or others).', sel.external)}</p>` : '';
+      const head = `<div class="d-head"><div><p class="eyebrow">${ROLE_LABEL[sel.role] || t('File')}${tagOf(sel) ? ' · ' + esc(tagOf(sel)) : ''}</p><p class="d-name">${esc(sel.name)}</p><p class="d-path">${esc(sel.id)}</p></div>${minBtn}</div>`;
       h = model.partial
-        ? `${head}${sel.desc ? `<p class="d-desc">${esc(sel.desc)}</p>` : ''}<p class="note">Analizando los imports del proyecto… Las conexiones aparecerán en unos segundos.</p>${legend}`
+        ? `${head}${sel.desc ? `<p class="d-desc">${esc(sel.desc)}</p>` : ''}<p class="note">${t('Analyzing the project imports… Connections will appear in a few seconds.')}</p>${legend}`
         : `${head}
         ${badges.length ? `<div class="badges">${badges.join('')}</div>` : ''}
         ${sel.desc ? `<p class="d-desc">${esc(sel.desc)}</p>` : ''}
-        <section class="d-sec"><h3><i class="sw out"></i>Usa <b>${sel.imports.length}</b></h3>${sel.imports.length ? depList(sel.imports, 'out') : '<p class="empty">No importa ningún archivo del proyecto.</p>'}${ext}</section>
-        <section class="d-sec"><h3><i class="sw in"></i>Lo usan <b>${sel.importedBy.length}</b></h3>${sel.importedBy.length ? depList(sel.importedBy, 'in') : '<p class="empty">Ningún archivo lo importa.</p>'}</section>
+        <section class="d-sec"><h3><i class="sw out"></i>${t('Uses')} <b>${sel.imports.length}</b></h3>${sel.imports.length ? depList(sel.imports, 'out') : `<p class="empty">${t("Doesn't import any project file.")}</p>`}${ext}</section>
+        <section class="d-sec"><h3><i class="sw in"></i>${t('Used by')} <b>${sel.importedBy.length}</b></h3>${sel.importedBy.length ? depList(sel.importedBy, 'in') : `<p class="empty">${t('No file imports it.')}</p>`}</section>
         ${legend}`;
     } else {
       let files = 0, dirs = 0, links = 0;
       model.nodes.forEach(n => { if (n.type === 'file') { files++; links += n.imports.length; } else dirs++; });
       const entries = [...model.entries];
-      h = `<div class="d-head"><div><p class="eyebrow">Proyecto</p><p class="d-name">${esc(model.root.name)}</p></div>${minBtn}</div>
-        <div class="stats"><div><b>${files}</b><span>archivos</span></div><div><b>${dirs - 1}</b><span>carpetas</span></div><div><b>${links}</b><span>imports</span></div></div>
-        ${model.truncated ? '<p class="note">El proyecto es muy grande: algunas carpetas se cargarán y analizarán al abrirlas. Puedes subir el límite en el ajuste «glowpath.maxFiles».</p>' : ''}
-        <section class="d-sec"><h3><i class="sw flow"></i>Puntos de entrada</h3>${entries.length ? `<ol class="chain">${entries.map(id => `<li><button type="button" class="link" data-go="${esc(id)}" title="${esc(id)}">${esc(model.nodes.get(id)?.name || id)}</button></li>`).join('')}</ol>` : '<p class="empty">No se detectó ninguno.</p>'}</section>
-        <p class="note">Haz clic en un archivo para ver de dónde viene y con qué está conectado.</p>
+      h = `<div class="d-head"><div><p class="eyebrow">${t('Project')}</p><p class="d-name">${esc(model.root.name)}</p></div>${minBtn}</div>
+        <div class="stats"><div><b>${files}</b><span>${t('files')}</span></div><div><b>${dirs - 1}</b><span>${t('folders')}</span></div><div><b>${links}</b><span>${t('imports')}</span></div></div>
+        ${model.truncated ? `<p class="note">${t("The project is very large: some folders will be loaded and analyzed when you open them. You can raise the limit with the 'glowpath.maxFiles' setting.")}</p>` : ''}
+        <section class="d-sec"><h3><i class="sw flow"></i>${t('Entry points')}</h3>${entries.length ? `<ol class="chain">${entries.map(id => `<li><button type="button" class="link" data-go="${esc(id)}" title="${esc(id)}">${esc(model.nodes.get(id)?.name || id)}</button></li>`).join('')}</ol>` : `<p class="empty">${t('None detected.')}</p>`}</section>
+        <p class="note">${t('Click a file to see where it comes from and what it connects to.')}</p>
         ${legend}`;
     }
     const changed = state.lastSel !== (sel ? sel.id : null);
@@ -481,11 +548,11 @@
   window.addEventListener('message', ({ data: msg }) => {
     switch (msg.type) {
       case 'loading':
-        if (!model) { msgEl.hidden = false; msgEl.textContent = `Analizando ${msg.rootName}…`; }
+        if (!model) { msgEl.hidden = false; msgEl.textContent = t('Analyzing {0}…', msg.rootName); }
         break;
       case 'empty':
         model = null; rowsEl.innerHTML = ''; svg.innerHTML = ''; detailEl.innerHTML = '';
-        msgEl.hidden = false; msgEl.textContent = 'Abre una carpeta para ver su mapa de archivos.';
+        msgEl.hidden = false; msgEl.textContent = t('Open a folder to see its file map.');
         break;
       case 'graph': {
         const first = !model;
@@ -683,14 +750,14 @@
     const d = decos[n.id];
     if (n.type === 'dir') {
       const k = dirDeco.get(n.id);
-      return k === 'e' || k === 'w' ? `<span class="deco dot ${kindClass(k)}" title="${k === 'e' ? 'Contiene archivos con errores' : 'Contiene archivos con advertencias'}"></span>` : '';
+      return k === 'e' || k === 'w' ? `<span class="deco dot ${kindClass(k)}" title="${k === 'e' ? t('Contains files with errors') : t('Contains files with warnings')}"></span>` : '';
     }
     if (!d) return '';
     let out = '';
     const probs = (d.e || 0) + (d.w || 0);
-    if (probs) out += `<span class="deco ${d.e ? 'p-err' : 'p-warn'}" title="${d.e ? d.e + ' error(es)' : ''}${d.e && d.w ? ', ' : ''}${d.w ? d.w + ' advertencia(s)' : ''}">${probs > 9 ? '9+' : probs}</span>`;
-    const GIT_TITLE = { M: 'Modificado', A: 'Añadido', U: 'Sin seguimiento', D: 'Eliminado', R: 'Cambiado de nombre', C: 'Conflicto' };
-    if (d.g && d.g !== 'I') out += `<span class="deco ${kindClass(d.g)}${d.s ? ' staged' : ''}" title="${GIT_TITLE[d.g]}${d.s ? ' (preparado)' : ''}">${d.g}</span>`;
+    if (probs) out += `<span class="deco ${d.e ? 'p-err' : 'p-warn'}" title="${d.e ? t('{0} error(s)', d.e) : ''}${d.e && d.w ? ', ' : ''}${d.w ? t('{0} warning(s)', d.w) : ''}">${probs > 9 ? '9+' : probs}</span>`;
+    const GIT_TITLE = { M: t('Modified'), A: t('Added'), U: t('Untracked'), D: t('Deleted'), R: t('Renamed'), C: t('Conflict') };
+    if (d.g && d.g !== 'I') out += `<span class="deco ${kindClass(d.g)}${d.s ? ' staged' : ''}" title="${GIT_TITLE[d.g]}${d.s ? ' ' + t('(staged)') : ''}">${d.g}</span>`;
     return out;
   }
 
@@ -813,7 +880,7 @@
     if (dragSources.length > 1) {
       // Varios elementos: una etiqueta con el número como imagen de arrastre
       const tag = document.createElement('div');
-      tag.className = 'drag-tag'; tag.textContent = `${dragSources.length} elementos`;
+      tag.className = 'drag-tag'; tag.textContent = t('{0} items', dragSources.length);
       document.body.appendChild(tag);
       e.dataTransfer.setDragImage(tag, 10, 10);
       setTimeout(() => tag.remove(), 0);
@@ -903,7 +970,7 @@
     const target = model && scrollEl.contains(e.target) ? dropTargetFor(e) : model && model.root;
     if (target) {
       const where = target === model.root ? model.root.name : target.id;
-      const text = `Soltar para copiar en ${where}`;
+      const text = t('Drop to copy into {0}', where);
       if (dropHint.textContent !== text) dropHint.textContent = text;
       dropHint.hidden = false;
     }
