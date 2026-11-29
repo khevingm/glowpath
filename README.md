@@ -1,9 +1,6 @@
 # Glowpath: Neon File Explorer
 
-[![Version](https://img.shields.io/visual-studio-marketplace/v/khevingm.glowpath-explorer?color=06ffa5&labelColor=0b0f1a)](https://marketplace.visualstudio.com/items?itemName=khevingm.glowpath-explorer)
-[![Installs](https://img.shields.io/visual-studio-marketplace/i/khevingm.glowpath-explorer?color=06ffa5&labelColor=0b0f1a)](https://marketplace.visualstudio.com/items?itemName=khevingm.glowpath-explorer)
-[![Rating](https://img.shields.io/visual-studio-marketplace/r/khevingm.glowpath-explorer?color=06ffa5&labelColor=0b0f1a)](https://marketplace.visualstudio.com/items?itemName=khevingm.glowpath-explorer&ssr=false#review-details)
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff5e5b?logo=kofi&logoColor=white&labelColor=0b0f1a)](https://ko-fi.com/khevinmarcelo)
+[![Support on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Glowpath-ff5e5b?logo=kofi&logoColor=white)](https://ko-fi.com/khevinmarcelo)
 
 **English** · [Español](#español)
 
